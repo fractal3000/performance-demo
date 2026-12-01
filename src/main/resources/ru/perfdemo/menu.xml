@@ -4,6 +4,7 @@
     <menu id="depot" title="msg://ru.perfdemo/menu.depot.title" opened="true">
         <item view="Repair.list" title="msg://ru.perfdemo.view.repair/RepairListView.title"/>
         <item view="Wagon.list" title="msg://ru.perfdemo.view.wagon/WagonListView.title"/>
+        <item view="RepairCostReportView" title="msg://ru.perfdemo.view.report/RepairCostReportView.title"/>
     </menu>
 
     <menu id="dictionaries" title="msg://ru.perfdemo/menu.dictionaries.title" opened="false">

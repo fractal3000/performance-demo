@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<view xmlns="http://jmix.io/schema/flowui/view"
+      title="msg://RepairCostReportView.title">
+    <data>
+        <collection id="rowsDc" class="ru.perfdemo.entity.RepairCostReportRow"/>
+    </data>
+    <layout>
+        <hbox id="parametersPanel" wrap="true" alignItems="BASELINE">
+            <datePicker id="fromField" datatype="localDate" required="true" label="msg://fromField.label"/>
+            <datePicker id="toField" datatype="localDate" required="true" label="msg://toField.label"/>
+            <button id="buildButton" text="msg://buildButton.text" themeNames="primary"/>
+            <button id="excelExportButton" action="rowsDataGrid.excelExportAction"/>
+        </hbox>
+        <span id="summaryText"/>
+        <dataGrid id="rowsDataGrid"
+                  width="100%"
+                  minHeight="20em"
+                  dataContainer="rowsDc">
+            <actions>
+                <action id="excelExportAction" type="grdexp_excelExport"/>
+            </actions>
+            <columns resizable="true">
+                <column property="depotName"/>
+                <column property="ownerName"/>
+                <column property="repairCount"/>
+                <column property="totalCost"/>
+            </columns>
+        </dataGrid>
+    </layout>
+</view>

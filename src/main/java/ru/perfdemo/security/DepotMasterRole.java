@@ -13,6 +13,7 @@ import ru.perfdemo.entity.Part;
 import ru.perfdemo.entity.PartReplacement;
 import ru.perfdemo.entity.PartType;
 import ru.perfdemo.entity.Repair;
+import ru.perfdemo.entity.RepairCostReportRow;
 import ru.perfdemo.entity.RepairWork;
 import ru.perfdemo.entity.Wagon;
 import ru.perfdemo.entity.WagonType;
@@ -66,7 +67,12 @@ public interface DepotMasterRole {
     @EntityPolicy(entityClass = WorkType.class, actions = EntityPolicyAction.READ)
     void workType();
 
+    @EntityAttributePolicy(entityClass = RepairCostReportRow.class, attributes = "*", action = EntityAttributePolicyAction.VIEW)
+    @EntityPolicy(entityClass = RepairCostReportRow.class, actions = EntityPolicyAction.READ)
+    void repairCostReportRow();
+
     @ViewPolicy(viewIds = {
+            "RepairCostReportView",
             "Repair.list",
             "Repair.detail",
             "RepairWork.detail",
@@ -85,6 +91,7 @@ public interface DepotMasterRole {
             "WorkType.detail"
     })
     @MenuPolicy(menuIds = {
+            "RepairCostReportView",
             "Repair.list",
             "Wagon.list",
             "Depot.list",
