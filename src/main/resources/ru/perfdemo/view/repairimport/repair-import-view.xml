@@ -5,7 +5,8 @@
         <span id="formatText" text="msg://formatText.text"/>
         <hbox id="parametersPanel" wrap="true" alignItems="BASELINE">
             <fileUploadField id="fileField" acceptedFileTypes=".csv" fileNameVisible="true"
-                             maxFileSize="20971520" label="msg://fileField.label"/>
+                             maxFileSize="20971520" label="msg://fileField.label"
+                             uploadText="msg://fileField.uploadText"/>
             <button id="importButton" text="msg://importButton.text" themeNames="primary"/>
         </hbox>
         <span id="resultText"/>
