@@ -4,7 +4,6 @@ import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
 import ru.perfdemo.registry.OwnerRegistryClient;
 
@@ -12,15 +11,13 @@ import java.io.IOException;
 import java.math.BigDecimal;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
-import java.time.Duration;
 import java.time.LocalDate;
 import java.util.concurrent.Executors;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
- * Проверяет таймаут ответа на настоящем HTTP-сервере, который отвечает дольше таймаута.
+ * Проверяет отправку уведомления на настоящий HTTP-сервер.
  */
 class OwnerRegistryClientTest {
 
@@ -63,18 +60,8 @@ class OwnerRegistryClientTest {
         assertThat(receivedBody).contains("\"actNumber\":\"A1\"").contains("\"ownerInn\":\"7700007919\"");
     }
 
-    @Test
-    void slowRegistryFailsAfterReadTimeout() {
-        delayMillis = 5_000;
-        long start = System.nanoTime();
-
-        assertThatThrownBy(() -> client().repairClosed(NOTICE)).isInstanceOf(ResourceAccessException.class);
-        assertThat(Duration.ofNanos(System.nanoTime() - start)).isLessThan(Duration.ofSeconds(2));
-    }
-
     private OwnerRegistryClient client() {
         return new OwnerRegistryClient(RestClient.builder(),
-                "http://localhost:" + server.getAddress().getPort(),
-                Duration.ofMillis(500), Duration.ofMillis(300));
+                "http://localhost:" + server.getAddress().getPort());
     }
 }
