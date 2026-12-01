@@ -216,6 +216,9 @@ FROM (
 JOIN t_work_type wt ON wt.rn = s.work_type_rn;
 
 \echo 'Стоимость ремонта = сумма работ'
+-- Автоанализ может успеть снять статистику по пустым таблицам, пока вставки ещё не зафиксированы;
+-- без свежей статистики планировщик выбирает вложенный цикл и пересчитывает суммы часами.
+ANALYZE repair, repair_work;
 UPDATE repair r
 SET cost = s.total
 FROM (SELECT repair_id, sum(amount) AS total FROM repair_work GROUP BY repair_id) s
