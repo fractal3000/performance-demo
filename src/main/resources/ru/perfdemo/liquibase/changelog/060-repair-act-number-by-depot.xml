@@ -15,4 +15,24 @@
         </createIndex>
     </changeSet>
 
+    <!-- Учебная база общая для всех веток: схему этой ветки восстанавливать при каждом запуске -->
+    <changeSet id="2" author="performance-demo" runAlways="true">
+        <preConditions onFail="MARK_RAN">
+            <indexExists tableName="REPAIR" indexName="IDX_REPAIR_ACT_NUMBER"/>
+        </preConditions>
+        <dropIndex tableName="REPAIR" indexName="IDX_REPAIR_ACT_NUMBER"/>
+    </changeSet>
+
+    <changeSet id="3" author="performance-demo" runAlways="true">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <indexExists tableName="REPAIR" indexName="IDX_REPAIR_DEPOT_ACT_NUMBER"/>
+            </not>
+        </preConditions>
+        <createIndex tableName="REPAIR" indexName="IDX_REPAIR_DEPOT_ACT_NUMBER" unique="true">
+            <column name="DEPOT_ID"/>
+            <column name="ACT_NUMBER"/>
+        </createIndex>
+    </changeSet>
+
 </databaseChangeLog>
