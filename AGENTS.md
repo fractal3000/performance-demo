@@ -13,3 +13,23 @@ skill describes, not from memory.
 Managed by the Jmix Agent Toolkit. Content between these markers is replaced on
 re-install — put your own instructions outside them.
 <!-- END jmix-agent-toolkit -->
+
+## О проекте
+
+«Депо» — учебное приложение курса по производительности и наблюдаемости: учёт ремонта грузовых
+вагонов. Основная ветка содержит правильные решения, ветки `perf/*` вносят по одному дефекту
+производительности. Не исправляй дефект ветки `perf/*` попутно с другой задачей: он там намеренно.
+
+- Запуск: `docker compose up -d`, затем `./gradlew bootRun`, данные — `scripts/generate-data.*`.
+  Подробно — `README.md`.
+- База — PostgreSQL 16 в Docker на порту **5433** (`depot`/`depot`/`depot`). Порт 5432 на машине
+  разработчика занят чужим сервером, его не трогать.
+- Тесты — `./gradlew --no-daemon test`, на встроенной HSQLDB, без Docker.
+- Наблюдаемость: `docker compose --profile observability up -d` и профиль Spring
+  `observability`; Grafana http://localhost:3000, Prometheus http://localhost:9090,
+  трассы в Tempo, журнал в Loki, профили в Pyroscope (агент подключается по `README.md`).
+
+Разбирая производительность, опирайся на измерения: метрики и трассы стека наблюдаемости, JFR
+или снимок потоков (`jcmd`), журнал SQL (`--logging.level.eclipselink.logging.sql=debug` на
+время разбора), `pg_stat_statements` и `EXPLAIN (ANALYZE, BUFFERS)` в базе. Вывод о причине
+подтверждай замером до и после исправления на тех же данных, а не только чтением кода.
