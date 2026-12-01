@@ -37,7 +37,9 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-web'
     implementation 'com.vaadin:vaadin-dev'
 
-    runtimeOnly 'org.hsqldb:hsqldb'
+    runtimeOnly 'org.postgresql:postgresql'
+    // Тесты работают на встроенной HSQLDB и не требуют запущенного Docker
+    testRuntimeOnly 'org.hsqldb:hsqldb'
 
     testImplementation('org.springframework.boot:spring-boot-starter-test') {
         exclude group: 'org.junit.vintage', module: 'junit-vintage-engine'
@@ -53,6 +55,11 @@ configurations.implementation {
 
 test {
     useJUnitPlatform()
+}
+
+// Небольшая куча, чтобы утечка памяти проявлялась за минуты, а не за часы
+bootRun {
+    jvmArgs = ['-Xmx1g']
 }
 
 idea {
