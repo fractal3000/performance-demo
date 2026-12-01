@@ -1,0 +1,11 @@
+# Дашборды Jmix 3 из https://github.com/jmix-framework/jmix-grafana-dashboards.
+# Файлы JSON скачивают scripts/fetch-dashboards.ps1 или .sh в observability/grafana/dashboards.
+apiVersion: 1
+
+providers:
+  - name: Jmix
+    folder: Jmix
+    type: file
+    options:
+      path: /otel-lgtm/jmix-dashboards
+      foldersFromFilesStructure: false

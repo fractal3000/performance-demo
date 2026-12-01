@@ -33,5 +33,30 @@ services:
     volumes:
       - ./stub/${OWNER_REGISTRY_STUB:-owner-registry}:/home/wiremock:ro
 
+  # Стек наблюдаемости, только с профилем: docker compose --profile observability up -d
+  # Grafana http://localhost:3000 (admin/admin), Prometheus :9090, Tempo :3200, Loki :3100,
+  # Pyroscope :4040, приём OTLP :4317 (gRPC) и :4318 (HTTP). Prometheus снимает
+  # /actuator/prometheus приложения, запущенного на машине разработчика (host.docker.internal:8080).
+  lgtm:
+    image: grafana/otel-lgtm:0.29.1
+    profiles: ["observability"]
+    ports:
+      - "3000:3000"
+      - "3100:3100"
+      - "3200:3200"
+      - "4040:4040"
+      - "4317:4317"
+      - "4318:4318"
+      - "9090:9090"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./observability/prometheus.yaml:/otel-lgtm/prometheus.yaml:ro
+      - ./observability/grafana/datasources.yaml:/otel-lgtm/grafana/conf/provisioning/datasources/grafana-datasources.yaml:ro
+      - ./observability/grafana/dashboards.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/jmix-dashboards.yaml:ro
+      - ./observability/grafana/dashboards:/otel-lgtm/jmix-dashboards:ro
+      - lgtm-data:/data
+
 volumes:
   depot-pgdata:
+  lgtm-data:

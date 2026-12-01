@@ -42,6 +42,8 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-actuator'
     implementation 'org.springframework.boot:spring-boot-starter-opentelemetry'
     implementation 'io.micrometer:micrometer-registry-prometheus'
+    // Журнал в Loki по OTLP: приёмник Logback, подключается в профиле observability (logback-spring.xml)
+    implementation 'io.opentelemetry.instrumentation:opentelemetry-logback-appender-1.0:2.28.1-alpha'
     implementation 'com.github.ben-manes.caffeine:caffeine'
     implementation 'com.vaadin:vaadin-dev'
 
@@ -68,6 +70,10 @@ test {
 // Небольшая куча, чтобы утечка памяти проявлялась за минуты, а не за часы
 bootRun {
     jvmArgs = ['-Xmx1g']
+    // Агент Pyroscope, необязательно: путь к pyroscope.jar в переменной PYROSCOPE_AGENT (см. README)
+    if (System.getenv('PYROSCOPE_AGENT')) {
+        jvmArgs += "-javaagent:${System.getenv('PYROSCOPE_AGENT')}"
+    }
 }
 
 idea {

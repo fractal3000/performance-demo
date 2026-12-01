@@ -29,3 +29,8 @@ vite.generated.ts
 webpack.generated.js
 
 .DS_Store
+
+# Дашборды Jmix скачивает scripts/fetch-dashboards (в их репозитории нет лицензии)
+observability/grafana/dashboards/*.json
+# Агент Pyroscope скачивается отдельно
+observability/pyroscope/
