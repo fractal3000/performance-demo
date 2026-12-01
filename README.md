@@ -43,13 +43,10 @@ docker compose exec -T postgres psql -U depot -d depot -v ON_ERROR_STOP=1 -f /db
 ## Запуск с наблюдаемостью
 
 ```bash
-# 1. Дашборды Jmix 3 (один раз): скачиваются из jmix-framework/jmix-grafana-dashboards
-./scripts/fetch-dashboards.sh     # или ./scripts/fetch-dashboards.ps1
-
-# 2. База, заглушка реестра и стек grafana/otel-lgtm: Prometheus, Loki, Tempo, Pyroscope, Grafana
+# 1. База, заглушка реестра и стек grafana/otel-lgtm: Prometheus, Loki, Tempo, Pyroscope, Grafana
 docker compose --profile observability up -d
 
-# 3. Приложение с профилем Spring observability
+# 2. Приложение с профилем Spring observability
 ./gradlew bootRun --args='--spring.profiles.active=observability'
 ```
 
