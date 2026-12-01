@@ -3,6 +3,8 @@ package ru.perfdemo.ui;
 import io.jmix.core.DataManager;
 import io.jmix.core.security.SystemAuthenticator;
 import io.jmix.flowui.ViewNavigators;
+import io.jmix.flowui.component.combobox.EntityComboBox;
+import io.jmix.flowui.component.datepicker.TypedDatePicker;
 import io.jmix.flowui.kit.component.button.JmixButton;
 import io.jmix.flowui.model.CollectionContainer;
 import io.jmix.flowui.testassist.FlowuiTestAssistConfiguration;
@@ -17,9 +19,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import ru.perfdemo.PerformanceDemoApplication;
+import ru.perfdemo.entity.Depot;
 import ru.perfdemo.entity.RepairCostReportRow;
 import ru.perfdemo.test_support.DepotTestData;
+import ru.perfdemo.view.recalc.RepairCostRecalcView;
 import ru.perfdemo.view.report.RepairCostReportView;
+
+import java.time.LocalDate;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -60,6 +66,22 @@ class OperationViewsUiTest {
             CollectionContainer<RepairCostReportRow> rowsDc =
                     ViewControllerUtils.getViewData(view).getContainer("rowsDc");
             assertThat(rowsDc).isNotNull();
+        });
+    }
+
+    @Test
+    void masterStartsCostRecalculationInBackground() {
+        systemAuthenticator.runWithUser("master", () -> {
+            RepairCostRecalcView view = open(RepairCostRecalcView.class);
+            EntityComboBox<Depot> depotField = UiTestUtils.getComponent(view, "depotField");
+            TypedDatePicker<LocalDate> fromField = UiTestUtils.getComponent(view, "fromField");
+            JmixButton startButton = UiTestUtils.getComponent(view, "startButton");
+            depotField.setValue(data.depot);
+            fromField.setTypedValue(data.repair.getStartDate());
+
+            startButton.click();
+
+            assertThat(UiTestUtils.getOpenedDialogs()).isNotEmpty();
         });
     }
 

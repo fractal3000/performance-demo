@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<view xmlns="http://jmix.io/schema/flowui/view"
+      title="msg://RepairCostRecalcView.title">
+    <data>
+        <collection id="depotsDc" class="ru.perfdemo.entity.Depot">
+            <fetchPlan extends="_instance_name"/>
+            <loader id="depotsDl" readOnly="true">
+                <query>
+                    <![CDATA[select e from Depot e order by e.name]]>
+                </query>
+            </loader>
+        </collection>
+    </data>
+    <facets>
+        <dataLoadCoordinator auto="true"/>
+    </facets>
+    <layout>
+        <hbox id="parametersPanel" wrap="true" alignItems="BASELINE">
+            <entityComboBox id="depotField" metaClass="Depot" itemsContainer="depotsDc"
+                            required="true" label="msg://depotField.label" width="24em"/>
+            <datePicker id="fromField" datatype="localDate" required="true" label="msg://fromField.label"/>
+            <datePicker id="toField" datatype="localDate" required="true" label="msg://toField.label"/>
+            <button id="startButton" text="msg://startButton.text" themeNames="primary"/>
+        </hbox>
+        <span id="resultText"/>
+    </layout>
+</view>
