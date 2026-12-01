@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd"
+        logicalFilePath="ru/perfdemo/liquibase/changelog/045-repair-act-number-index-state.xml">
+
+    <!-- Учебная база общая для всех веток, а Liquibase не откатывает изменения схемы при смене ветки.
+         Эти наборы выполняются при каждом запуске и возвращают индекс по номеру акта, если его убрала
+         другая ветка. -->
+    <changeSet id="1" author="performance-demo" runAlways="true">
+        <preConditions onFail="MARK_RAN">
+            <indexExists tableName="REPAIR" indexName="IDX_REPAIR_DEPOT_ACT_NUMBER"/>
+        </preConditions>
+        <dropIndex tableName="REPAIR" indexName="IDX_REPAIR_DEPOT_ACT_NUMBER"/>
+    </changeSet>
+
+    <changeSet id="2" author="performance-demo" runAlways="true">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <indexExists tableName="REPAIR" indexName="IDX_REPAIR_ACT_NUMBER"/>
+            </not>
+        </preConditions>
+        <createIndex tableName="REPAIR" indexName="IDX_REPAIR_ACT_NUMBER" unique="true">
+            <column name="ACT_NUMBER"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>
