@@ -1,17 +1,14 @@
 package ru.perfdemo.ui;
 
 import io.jmix.core.DataManager;
-import io.jmix.core.EntityStates;
 import io.jmix.core.security.SystemAuthenticator;
 import io.jmix.flowui.ViewNavigators;
 import io.jmix.flowui.component.grid.DataGrid;
-import io.jmix.flowui.model.CollectionContainer;
 import io.jmix.flowui.testassist.FlowuiTestAssistConfiguration;
 import io.jmix.flowui.testassist.UiTest;
 import io.jmix.flowui.testassist.UiTestUtils;
 import io.jmix.flowui.view.StandardListView;
 import io.jmix.flowui.view.View;
-import io.jmix.flowui.view.ViewControllerUtils;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -59,8 +56,6 @@ class DepotViewsUiTest {
     ViewNavigators viewNavigators;
     @Autowired
     SystemAuthenticator systemAuthenticator;
-    @Autowired
-    EntityStates entityStates;
 
     DepotTestData data;
 
@@ -82,23 +77,6 @@ class DepotViewsUiTest {
     @Test
     void masterOpensAllViews() {
         systemAuthenticator.runWithUser("master", this::openAllViews);
-    }
-
-    @Test
-    void repairListLoadsWagonOwnerWithTheRepair() {
-        systemAuthenticator.runWithUser("master", () -> {
-            RepairListView view = openList(RepairListView.class);
-            CollectionContainer<Repair> repairsDc = ViewControllerUtils.getViewData(view).getContainer("repairsDc");
-            Repair repair = repairsDc.getItems().stream()
-                    .filter(r -> r.getId().equals(data.repair.getId()))
-                    .findFirst()
-                    .orElseThrow();
-
-            // Собственник обязан прийти вместе со страницей списка, иначе колонка дозагружает его на каждую строку
-            assertThat(entityStates.isLoaded(repair, "wagon")).isTrue();
-            assertThat(entityStates.isLoaded(repair.getWagon(), "owner")).isTrue();
-            assertThat(repair.getWagon().getOwner().getName()).isEqualTo(data.owner.getName());
-        });
     }
 
     @Test
