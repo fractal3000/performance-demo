@@ -6,6 +6,7 @@ import io.jmix.core.DataManager;
 import io.jmix.core.entity.KeyValueEntity;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.binder.cache.CaffeineCacheMetrics;
+import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import ru.perfdemo.entity.RepairKind;
@@ -40,8 +41,9 @@ public class WagonSummaryService {
     }
 
     /**
-     * Сводка по вагону с указанным номером; пустая сводка, если ремонтов не было.
+     * Сводка по вагону с указанным номером; null, если такого вагона нет.
      */
+    @Nullable
     public WagonSummary getSummary(String wagonNumber) {
         return cache.get(wagonNumber, this::calculate);
     }
@@ -51,6 +53,7 @@ public class WagonSummaryService {
     }
 
     // Правильное решение: сводку считает база одним агрегатным запросом, ремонты как сущности не загружаются
+    @Nullable
     WagonSummary calculate(String wagonNumber) {
         List<KeyValueEntity> rows = dataManager.loadValues("""
                         select r.kind, count(r), sum(r.cost), max(r.startDate)
@@ -60,6 +63,9 @@ public class WagonSummaryService {
                 .properties("kind", "repairCount", "totalCost", "lastRepairDate")
                 .parameter("number", wagonNumber)
                 .list();
+        if (rows.isEmpty() && !wagonExists(wagonNumber)) {
+            return null;
+        }
 
         long repairCount = 0;
         BigDecimal totalCost = BigDecimal.ZERO;
@@ -78,6 +84,12 @@ public class WagonSummaryService {
         }
         byKind.sort(Comparator.comparing(WagonSummary.KindSummary::kind));
         return new WagonSummary(wagonNumber, repairCount, totalCost, lastRepairDate, List.copyOf(byKind));
+    }
+
+    private boolean wagonExists(String wagonNumber) {
+        return dataManager.loadValue("select count(w) from Wagon w where w.number = :number", Long.class)
+                .parameter("number", wagonNumber)
+                .one() > 0;
     }
 
     private static RepairKind toKind(Object value) {

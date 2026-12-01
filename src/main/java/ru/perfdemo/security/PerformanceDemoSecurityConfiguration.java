@@ -4,32 +4,17 @@ import io.jmix.core.JmixSecurityFilterChainOrder;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 
 /**
- * This configuration complements standard security configurations that come from Jmix modules (security-flowui, oidc,
- * authserver).
- * <p>
- * You can configure custom API endpoints security by defining {@link SecurityFilterChain} beans in this class.
- * In most cases, custom SecurityFilterChain must be applied first, so the proper
- * {@link org.springframework.core.annotation.Order} should be defined for the bean. The order value from the
- * {@link io.jmix.core.JmixSecurityFilterChainOrder#CUSTOM} is guaranteed to be smaller than any other filter chain
- * order from Jmix.
- * <p>
- * Example:
- *
- * <pre>
- * &#064;Bean
- * &#064;Order(JmixSecurityFilterChainOrder.CUSTOM)
- * SecurityFilterChain publicFilterChain(HttpSecurity http) throws Exception {
- *     http.securityMatcher("/public/**")
- *             .authorizeHttpRequests(authorize ->
- *                     authorize.anyRequest().permitAll()
- *             );
- *     return http.build();
- * }
- * </pre>
+ * Цепочки фильтров безопасности сверх стандартных цепочек Jmix (Flow UI). Порядок
+ * {@link JmixSecurityFilterChainOrder#CUSTOM} меньше любого порядка цепочек Jmix, поэтому
+ * эти цепочки проверяются первыми.
  *
  * @see io.jmix.securityflowui.security.FlowuiVaadinWebSecurity
  */
@@ -43,6 +28,36 @@ public class PerformanceDemoSecurityConfiguration {
                 .authorizeHttpRequests(authorize ->
                         authorize.anyRequest().permitAll()
                 );
+
+        return http.build();
+    }
+
+    /**
+     * REST API для сценариев воспроизведения: HTTP Basic для пользователей приложения, без сессии.
+     * Пароль проверяет менеджер аутентификации Jmix, тот же, что у формы входа.
+     */
+    @Bean
+    @Order(JmixSecurityFilterChainOrder.CUSTOM)
+    SecurityFilterChain apiFilterChain(HttpSecurity http, AuthenticationManager authenticationManager) throws Exception {
+        http.securityMatcher("/api/**")
+                .authorizeHttpRequests(authorize -> authorize.anyRequest().authenticated())
+                .authenticationManager(authenticationManager)
+                .httpBasic(Customizer.withDefaults())
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .csrf(AbstractHttpConfigurer::disable);
+
+        return http.build();
+    }
+
+    /**
+     * Prometheus снимает метрики без учётных данных. Открыты только health и prometheus:
+     * остальные точки Actuator (loggers, env, heapdump) меняют настройки или раскрывают секреты.
+     */
+    @Bean
+    @Order(JmixSecurityFilterChainOrder.CUSTOM)
+    SecurityFilterChain actuatorFilterChain(HttpSecurity http) throws Exception {
+        http.securityMatcher("/actuator/health", "/actuator/prometheus")
+                .authorizeHttpRequests(authorize -> authorize.anyRequest().permitAll());
 
         return http.build();
     }

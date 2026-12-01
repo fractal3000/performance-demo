@@ -8,6 +8,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
+import ru.perfdemo.entity.Repair;
 import ru.perfdemo.entity.RepairKind;
 import ru.perfdemo.service.WagonSummary;
 import ru.perfdemo.service.WagonSummaryService;
@@ -55,12 +56,18 @@ class WagonSummaryServiceTest {
 
     @Test
     void wagonWithoutRepairsHasEmptySummary() {
-        WagonSummary summary = wagonSummaryService.getSummary("00000000");
+        dataManager.remove(dataManager.load(Repair.class).id(data.repair.getId()).one());
+
+        WagonSummary summary = wagonSummaryService.getSummary(data.wagon.getNumber());
 
         assertThat(summary.repairCount()).isZero();
         assertThat(summary.byKind()).isEmpty();
         assertThat(summary.lastRepairDate()).isNull();
-        wagonSummaryService.evict("00000000");
+    }
+
+    @Test
+    void unknownWagonHasNoSummaryAndIsNotCached() {
+        assertThat(wagonSummaryService.getSummary("00000000")).isNull();
     }
 
     @Test

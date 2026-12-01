@@ -13,6 +13,7 @@ import io.jmix.flowui.view.Target;
 import io.jmix.flowui.view.ViewComponent;
 import io.jmix.flowui.view.ViewController;
 import io.jmix.flowui.view.ViewDescriptor;
+import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Autowired;
 import ru.perfdemo.entity.Wagon;
 import ru.perfdemo.service.WagonSummary;
@@ -52,8 +53,8 @@ public class WagonDetailView extends StandardDetailView<Wagon> {
         showSummary(wagonSummaryService.getSummary(wagon.getNumber()));
     }
 
-    private void showSummary(WagonSummary summary) {
-        if (summary.repairCount() == 0) {
+    private void showSummary(@Nullable WagonSummary summary) {
+        if (summary == null || summary.repairCount() == 0) {
             summaryTotalText.setText(messageBundle.getMessage("summaryEmpty"));
             summaryByKindText.setText("");
             return;
