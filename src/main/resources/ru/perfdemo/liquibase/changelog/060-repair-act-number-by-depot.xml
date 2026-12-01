@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd"
+        logicalFilePath="ru/perfdemo/liquibase/changelog/060-repair-act-number-by-depot.xml">
+
+    <!-- Депо нумеруют акты независимо друг от друга: номер акта уникален в пределах депо -->
+    <changeSet id="1" author="performance-demo">
+        <dropIndex indexName="IDX_REPAIR_ACT_NUMBER" tableName="REPAIR"/>
+        <createIndex indexName="IDX_REPAIR_DEPOT_ACT_NUMBER" tableName="REPAIR" unique="true">
+            <column name="DEPOT_ID"/>
+            <column name="ACT_NUMBER"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

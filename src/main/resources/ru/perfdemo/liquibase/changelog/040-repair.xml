@@ -45,7 +45,6 @@
                                  referencedTableName="DEPOT" referencedColumnNames="ID"/>
     </changeSet>
 
-    <!-- Индекс по номеру акта вынесен в отдельный набор изменений: его удаляет ветка perf/02 -->
     <changeSet id="2" author="performance-demo">
         <createIndex indexName="IDX_REPAIR_ACT_NUMBER" tableName="REPAIR" unique="true">
             <column name="ACT_NUMBER"/>

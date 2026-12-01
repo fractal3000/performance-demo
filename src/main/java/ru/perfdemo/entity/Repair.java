@@ -23,7 +23,7 @@ import java.util.UUID;
 
 @JmixEntity
 @Table(name = "REPAIR", indexes = {
-        @Index(name = "IDX_REPAIR_ACT_NUMBER", columnList = "ACT_NUMBER", unique = true),
+        @Index(name = "IDX_REPAIR_DEPOT_ACT_NUMBER", columnList = "DEPOT_ID, ACT_NUMBER", unique = true),
         @Index(name = "IDX_REPAIR_WAGON", columnList = "WAGON_ID"),
         @Index(name = "IDX_REPAIR_DEPOT", columnList = "DEPOT_ID"),
         @Index(name = "IDX_REPAIR_START_DATE", columnList = "START_DATE")
