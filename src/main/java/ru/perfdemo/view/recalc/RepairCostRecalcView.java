@@ -70,7 +70,7 @@ public class RepairCostRecalcView extends StandardView {
         resultText.setText("");
         // Правильное решение: пересчёт идёт фоновой задачей, а не в обработчике кнопки. Обработчик
         // выполняется под блокировкой сессии Vaadin: пока он работает, не отвечает ни одна вкладка
-        // этого пользователя (ветка perf/04).
+        // этого пользователя.
         dialogs.createBackgroundTaskDialog(new RecalcTask(depot.getId(), from, to))
                 .withHeader(messageBundle.getMessage("recalcTask.header"))
                 .withText(messageBundle.formatMessage("recalcTask.text", total))

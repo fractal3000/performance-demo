@@ -30,7 +30,7 @@ public class RepairCostReportService {
     public List<RepairCostReportRow> build(LocalDate from, LocalDate to) {
         // Правильное решение: собственное наблюдение «построение справки». Таймер
         // depot.report.build с меткой длины периода показывает, как время зависит от периода:
-        // линейно при проекции, квадратично при сущностях в HashMap (ветка perf/03).
+        // линейно при проекции, квадратично при сущностях в HashMap.
         // Сами даты меняются от запуска к запуску, поэтому они только в трассе.
         return Observation.createNotStarted("depot.report.build", observationRegistry)
                 .contextualName("build repair cost report")
@@ -44,7 +44,7 @@ public class RepairCostReportService {
     private List<RepairCostReportRow> load(LocalDate from, LocalDate to) {
         // Правильное решение: справку строит проекция (loadValues) с группировкой в базе. Загрузка
         // ремонтов с вагонами как сущностей и раскладка их в HashMap по вагону вырождается в
-        // квадратичное время: у вагона константный hashCode (jmix#5571, см. Wagon), ветка perf/03.
+        // квадратичное время: у вагона константный hashCode (jmix#5571, см. Wagon).
         List<KeyValueEntity> rows = dataManager.loadValues("""
                         select d.name, o.name, count(r), sum(r.cost)
                         from Repair r join r.depot d join r.wagon w join w.owner o
