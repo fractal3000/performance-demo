@@ -27,9 +27,10 @@ DONE=0
 for PASS in $(seq 1 "$PASSES"); do
     split -l "$CHUNK" "$WORK/wagons.txt" "$WORK/chunk-"
     for FILE in "$WORK"/chunk-*; do
-        sed "s|.*|url = \"$BASE_URL/api/wagons/&/summary\"\noutput = \"/dev/null\"|" "$FILE" > "$WORK/curl.cfg"
+        sed "s|.*|url = \"$BASE_URL/api/wagons/&/summary\"|" "$FILE" > "$WORK/curl.cfg"
+        # Тела ответов уходят в stdout и отбрасываются; коды ответов и ошибки curl идут в stderr
         FAILED=$(curl -sS --parallel --parallel-max "$PARALLEL" -u "$API_USER:$API_PASSWORD" \
-            -w '%{http_code}\n' -K "$WORK/curl.cfg" 2>/dev/null | grep -vc '^200$' || true)
+            -w '%{stderr}%{http_code}\n' -K "$WORK/curl.cfg" 2>&1 >/dev/null | grep -vc '^200$' || true)
         DONE=$((DONE + $(wc -l < "$FILE")))
         NOW=$(date +%s)
         echo "проход $PASS: запросов всего $DONE, не 200: $FAILED, прошло $((NOW - START)) c"
