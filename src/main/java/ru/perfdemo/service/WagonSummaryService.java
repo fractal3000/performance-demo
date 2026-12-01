@@ -30,7 +30,7 @@ public class WagonSummaryService {
                                @Value("${depot.wagon-summary.cache.expire-after-write:10m}") Duration expireAfterWrite) {
         this.dataManager = dataManager;
         // Правильное решение: кеш ограничен и по числу записей, и по времени жизни. Неограниченная
-        // карта растёт с каждым новым вагоном и при 20 000 вагонов съедает кучу (ветка perf/06).
+        // карта растёт с каждым новым вагоном и при 20 000 вагонов съедает кучу.
         this.cache = CaffeineCacheMetrics.monitor(meterRegistry,
                 Caffeine.newBuilder()
                         .maximumSize(maximumSize)
