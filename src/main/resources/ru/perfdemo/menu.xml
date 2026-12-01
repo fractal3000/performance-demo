@@ -6,6 +6,7 @@
         <item view="Wagon.list" title="msg://ru.perfdemo.view.wagon/WagonListView.title"/>
         <item view="RepairCostReportView" title="msg://ru.perfdemo.view.report/RepairCostReportView.title"/>
         <item view="RepairCostRecalcView" title="msg://ru.perfdemo.view.recalc/RepairCostRecalcView.title"/>
+        <item view="RepairImportView" title="msg://ru.perfdemo.view.repairimport/RepairImportView.title"/>
     </menu>
 
     <menu id="dictionaries" title="msg://ru.perfdemo/menu.dictionaries.title" opened="false">

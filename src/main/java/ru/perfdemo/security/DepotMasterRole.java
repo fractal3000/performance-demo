@@ -74,6 +74,7 @@ public interface DepotMasterRole {
     @ViewPolicy(viewIds = {
             "RepairCostReportView",
             "RepairCostRecalcView",
+            "RepairImportView",
             "Repair.list",
             "Repair.detail",
             "RepairWork.detail",
@@ -94,6 +95,7 @@ public interface DepotMasterRole {
     @MenuPolicy(menuIds = {
             "RepairCostReportView",
             "RepairCostRecalcView",
+            "RepairImportView",
             "Repair.list",
             "Wagon.list",
             "Depot.list",

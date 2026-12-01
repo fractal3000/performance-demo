@@ -23,6 +23,7 @@ import ru.perfdemo.entity.Depot;
 import ru.perfdemo.entity.RepairCostReportRow;
 import ru.perfdemo.test_support.DepotTestData;
 import ru.perfdemo.view.recalc.RepairCostRecalcView;
+import ru.perfdemo.view.repairimport.RepairImportView;
 import ru.perfdemo.view.report.RepairCostReportView;
 
 import java.time.LocalDate;
@@ -82,6 +83,19 @@ class OperationViewsUiTest {
             startButton.click();
 
             assertThat(UiTestUtils.getOpenedDialogs()).isNotEmpty();
+        });
+    }
+
+    @Test
+    void masterOpensRepairImportAndIsAskedForAFile() {
+        systemAuthenticator.runWithUser("master", () -> {
+            RepairImportView view = open(RepairImportView.class);
+            JmixButton importButton = UiTestUtils.getComponent(view, "importButton");
+
+            importButton.click();
+
+            assertThat(UiTestUtils.getOpenedDialogs()).isEmpty();
+            assertThat(UiTestUtils.getLastOpenedNotification()).isNotNull();
         });
     }
 

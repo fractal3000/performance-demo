@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<view xmlns="http://jmix.io/schema/flowui/view"
+      title="msg://RepairImportView.title">
+    <layout>
+        <span id="formatText" text="msg://formatText.text"/>
+        <hbox id="parametersPanel" wrap="true" alignItems="BASELINE">
+            <fileUploadField id="fileField" acceptedFileTypes=".csv" fileNameVisible="true"
+                             maxFileSize="20971520" label="msg://fileField.label"/>
+            <button id="importButton" text="msg://importButton.text" themeNames="primary"/>
+        </hbox>
+        <span id="resultText"/>
+        <textArea id="errorsField" readOnly="true" width="100%" height="14em" label="msg://errorsField.label"/>
+    </layout>
+</view>
