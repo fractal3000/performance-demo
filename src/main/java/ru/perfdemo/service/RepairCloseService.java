@@ -8,6 +8,7 @@ import io.micrometer.observation.ObservationRegistry;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import ru.perfdemo.entity.Repair;
 import ru.perfdemo.entity.RepairStatus;
 import ru.perfdemo.registry.OwnerRegistryClient;
@@ -53,11 +54,13 @@ public class RepairCloseService {
         }
     }
 
+    @Transactional
     public Result close(UUID repairId) {
         return observe(() -> Optional.of(close(
                 dataManager.load(Repair.class).id(repairId).fetchPlan(closeFetchPlan()).one()))).orElseThrow();
     }
 
+    @Transactional
     public Optional<Result> closeByActNumber(String actNumber) {
         return observe(() -> dataManager.load(Repair.class)
                 .query("select r from Repair r where r.actNumber = :actNumber")
@@ -92,13 +95,10 @@ public class RepairCloseService {
         if (repair.getEndDate() == null) {
             repair.setEndDate(LocalDate.now());
         }
-        // DataManager сохраняет в своей транзакции и фиксирует её до возврата
         dataManager.saveWithoutReload(repair);
         wagonSummaryService.evict(repair.getWagon().getNumber());
 
-        // Правильное решение: реестр вызывается после фиксации транзакции. Внутри транзакции
-        // ожидание ответа держало бы соединение с базой: при зависшем реестре пул соединений
-        // кончается, и встаёт всё приложение (ветка perf/05). Ошибка реестра не отменяет закрытие.
+        // Ошибка реестра не отменяет закрытие
         try {
             ownerRegistryClient.repairClosed(new OwnerRegistryClient.RepairClosedNotice(
                     repair.getActNumber(),
