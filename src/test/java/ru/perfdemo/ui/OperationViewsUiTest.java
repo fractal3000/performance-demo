@@ -1,5 +1,6 @@
 package ru.perfdemo.ui;
 
+import com.vaadin.flow.component.html.Span;
 import io.jmix.core.DataManager;
 import io.jmix.core.security.SystemAuthenticator;
 import io.jmix.flowui.ViewNavigators;
@@ -81,7 +82,7 @@ class OperationViewsUiTest {
     }
 
     @Test
-    void masterStartsCostRecalculationInBackground() {
+    void masterRecalculatesCostOfDepotRepairs() {
         systemAuthenticator.runWithUser("master", () -> {
             RepairCostRecalcView view = open(RepairCostRecalcView.class);
             EntityComboBox<Depot> depotField = UiTestUtils.getComponent(view, "depotField");
@@ -92,7 +93,8 @@ class OperationViewsUiTest {
 
             startButton.click();
 
-            assertThat(UiTestUtils.getOpenedDialogs()).isNotEmpty();
+            Span resultText = UiTestUtils.getComponent(view, "resultText");
+            assertThat(resultText.getText()).isNotEmpty();
         });
     }
 

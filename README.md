@@ -175,9 +175,9 @@ IMP-000001;54427785;D029;CURRENT;2026-11-08;2026-11-09;W083;4
 - Справка «Стоимость ремонтов» строится проекцией `loadValues` с группировкой в базе, а не
   сущностями (`RepairCostReportService.java`); загрузка ремонтов тоже берёт вагоны проекцией
   «номер — идентификатор» (`RepairImportService.java`).
-- Справка и пересчёт стоимости выполняются фоновой задачей с индикатором и отменой
-  (`RepairCostReportView.java`, `RepairCostRecalcView.java`); пересчёт идёт пакетами по 500
-  ремонтов, каждый в своей транзакции (`RepairCostRecalcService.java`).
+- Справка выполняется фоновой задачей с индикатором и отменой (`RepairCostReportView.java`);
+  пересчёт стоимости идёт пакетами по 500 ремонтов, каждый в своей транзакции
+  (`RepairCostRecalcService.java`).
 - Загрузка ремонтов сохраняет пакеты по 100 ремонтов через `SaveContext` с
   `setDiscardSaved(true)` (`RepairImportService.java`).
 - «Реестр собственников» вызывается после фиксации транзакции (`RepairCloseService.java`),
