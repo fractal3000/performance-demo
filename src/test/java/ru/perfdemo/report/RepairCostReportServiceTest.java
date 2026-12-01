@@ -1,6 +1,8 @@
 package ru.perfdemo.report;
 
 import io.jmix.core.DataManager;
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.Timer;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -27,6 +29,8 @@ class RepairCostReportServiceTest {
     DataManager dataManager;
     @Autowired
     RepairCostReportService reportService;
+    @Autowired
+    MeterRegistry meterRegistry;
 
     DepotTestData data;
 
@@ -43,8 +47,12 @@ class RepairCostReportServiceTest {
     @Test
     void reportGroupsRepairsOfThePeriodByDepotAndOwner() {
         LocalDate start = data.repair.getStartDate();
+        long builtBefore = reportTimerCount();
 
         List<RepairCostReportRow> rows = reportService.build(start, start);
+
+        // Построение справки наблюдается: таймер с меткой длины периода
+        assertThat(reportTimerCount()).isEqualTo(builtBefore + 1);
 
         assertThat(rows)
                 .filteredOn(row -> row.getDepotName().equals(data.depot.getName()))
@@ -54,6 +62,11 @@ class RepairCostReportServiceTest {
                     assertThat(row.getRepairCount()).isEqualTo(1);
                     assertThat(row.getTotalCost()).isEqualByComparingTo("2451.50");
                 });
+    }
+
+    private long reportTimerCount() {
+        Timer timer = meterRegistry.find("depot.report.build").tag("report.period", "month").timer();
+        return timer == null ? 0 : timer.count();
     }
 
     @Test

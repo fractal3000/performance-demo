@@ -3,6 +3,8 @@ package ru.perfdemo.service;
 import io.jmix.core.DataManager;
 import io.jmix.core.FetchPlan;
 import io.jmix.core.FetchPlans;
+import io.micrometer.observation.Observation;
+import io.micrometer.observation.ObservationRegistry;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -13,6 +15,7 @@ import ru.perfdemo.registry.OwnerRegistryClient;
 import java.time.LocalDate;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Supplier;
 
 /**
  * Закрытие ремонта: состояние «Закрыт», дата окончания, уведомление «Реестра собственников».
@@ -26,13 +29,16 @@ public class RepairCloseService {
     private final FetchPlans fetchPlans;
     private final OwnerRegistryClient ownerRegistryClient;
     private final WagonSummaryService wagonSummaryService;
+    private final ObservationRegistry observationRegistry;
 
     public RepairCloseService(DataManager dataManager, FetchPlans fetchPlans,
-                              OwnerRegistryClient ownerRegistryClient, WagonSummaryService wagonSummaryService) {
+                              OwnerRegistryClient ownerRegistryClient, WagonSummaryService wagonSummaryService,
+                              ObservationRegistry observationRegistry) {
         this.dataManager = dataManager;
         this.fetchPlans = fetchPlans;
         this.ownerRegistryClient = ownerRegistryClient;
         this.wagonSummaryService = wagonSummaryService;
+        this.observationRegistry = observationRegistry;
     }
 
     /**
@@ -48,16 +54,34 @@ public class RepairCloseService {
     }
 
     public Result close(UUID repairId) {
-        return close(dataManager.load(Repair.class).id(repairId).fetchPlan(closeFetchPlan()).one());
+        return observe(() -> Optional.of(close(
+                dataManager.load(Repair.class).id(repairId).fetchPlan(closeFetchPlan()).one()))).orElseThrow();
     }
 
     public Optional<Result> closeByActNumber(String actNumber) {
-        return dataManager.load(Repair.class)
+        return observe(() -> dataManager.load(Repair.class)
                 .query("select r from Repair r where r.actNumber = :actNumber")
                 .parameter("actNumber", actNumber)
                 .fetchPlan(closeFetchPlan())
                 .optional()
-                .map(this::close);
+                .map(this::close));
+    }
+
+    // Правильное решение: собственное наблюдение бизнес-операции. Даёт таймер depot.repair.close
+    // (в Prometheus depot_repair_close_seconds) и участок трассы «close repair», внутри которого видны
+    // запросы DataManager и вызов реестра. Метки только с малым числом значений: номер акта
+    // в метке таймера породил бы отдельный временной ряд на каждый ремонт, поэтому он только в трассе.
+    private Optional<Result> observe(Supplier<Optional<Result>> closing) {
+        Observation observation = Observation.createNotStarted("depot.repair.close", observationRegistry)
+                .contextualName("close repair");
+        return observation.observe(() -> {
+            Optional<Result> result = closing.get();
+            observation.lowCardinalityKeyValue("outcome", result
+                    .map(r -> r.registryNotified() ? "closed" : "closed-registry-failed")
+                    .orElse("not-found"));
+            result.ifPresent(r -> observation.highCardinalityKeyValue("repair.act-number", r.actNumber()));
+            return result;
+        });
     }
 
     private Result close(Repair repair) {

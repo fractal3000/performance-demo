@@ -1,6 +1,8 @@
 package ru.perfdemo.close;
 
 import io.jmix.core.DataManager;
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.Timer;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -37,6 +39,8 @@ class RepairCloseServiceTest {
     RepairCloseService repairCloseService;
     @MockitoBean
     OwnerRegistryClient ownerRegistryClient;
+    @Autowired
+    MeterRegistry meterRegistry;
 
     DepotTestData data;
 
@@ -72,11 +76,20 @@ class RepairCloseServiceTest {
     void registryFailureDoesNotUndoClosing() {
         doThrow(new ResourceAccessException("Read timed out")).when(ownerRegistryClient).repairClosed(any());
 
+        long failedBefore = closeTimerCount("closed-registry-failed");
+
         RepairCloseService.Result result = repairCloseService.close(data.repair.getId());
 
         assertThat(result.registryNotified()).isFalse();
+        // Закрытие наблюдается: таймер с меткой исхода
+        assertThat(closeTimerCount("closed-registry-failed")).isEqualTo(failedBefore + 1);
         assertThat(dataManager.load(Repair.class).id(data.repair.getId()).one().getStatus())
                 .isEqualTo(RepairStatus.CLOSED);
+    }
+
+    private long closeTimerCount(String outcome) {
+        Timer timer = meterRegistry.find("depot.repair.close").tag("outcome", outcome).timer();
+        return timer == null ? 0 : timer.count();
     }
 
     @Test
