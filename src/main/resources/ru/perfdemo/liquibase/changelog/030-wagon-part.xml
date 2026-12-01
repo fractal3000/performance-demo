@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd"
+        logicalFilePath="ru/perfdemo/liquibase/changelog/030-wagon-part.xml">
+
+    <changeSet id="1" author="performance-demo">
+        <createTable tableName="WAGON">
+            <column name="ID" type="${uuid.type}">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_WAGON"/>
+            </column>
+            <column name="VERSION" type="int">
+                <constraints nullable="false"/>
+            </column>
+            <column name="NUMBER" type="varchar(8)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="TYPE_ID" type="${uuid.type}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="OWNER_ID" type="${uuid.type}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="BUILD_YEAR" type="int">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="WAGON" baseColumnNames="TYPE_ID"
+                                 constraintName="FK_WAGON_ON_TYPE"
+                                 referencedTableName="WAGON_TYPE" referencedColumnNames="ID"/>
+        <addForeignKeyConstraint baseTableName="WAGON" baseColumnNames="OWNER_ID"
+                                 constraintName="FK_WAGON_ON_OWNER"
+                                 referencedTableName="OWNER" referencedColumnNames="ID"/>
+        <createIndex indexName="IDX_WAGON_NUMBER" tableName="WAGON" unique="true">
+            <column name="NUMBER"/>
+        </createIndex>
+        <createIndex indexName="IDX_WAGON_TYPE" tableName="WAGON">
+            <column name="TYPE_ID"/>
+        </createIndex>
+        <createIndex indexName="IDX_WAGON_OWNER" tableName="WAGON">
+            <column name="OWNER_ID"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="2" author="performance-demo">
+        <createTable tableName="PART">
+            <column name="ID" type="${uuid.type}">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_PART"/>
+            </column>
+            <column name="VERSION" type="int">
+                <constraints nullable="false"/>
+            </column>
+            <column name="PART_TYPE_ID" type="${uuid.type}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="FACTORY_NUMBER" type="varchar(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="MANUFACTURE_YEAR" type="int">
+                <constraints nullable="false"/>
+            </column>
+            <column name="WAGON_ID" type="${uuid.type}"/>
+            <column name="CONDITION_" type="varchar(50)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="PART" baseColumnNames="PART_TYPE_ID"
+                                 constraintName="FK_PART_ON_PART_TYPE"
+                                 referencedTableName="PART_TYPE" referencedColumnNames="ID"/>
+        <addForeignKeyConstraint baseTableName="PART" baseColumnNames="WAGON_ID"
+                                 constraintName="FK_PART_ON_WAGON"
+                                 referencedTableName="WAGON" referencedColumnNames="ID"/>
+        <createIndex indexName="IDX_PART_PART_TYPE" tableName="PART">
+            <column name="PART_TYPE_ID"/>
+        </createIndex>
+        <createIndex indexName="IDX_PART_WAGON" tableName="PART">
+            <column name="WAGON_ID"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

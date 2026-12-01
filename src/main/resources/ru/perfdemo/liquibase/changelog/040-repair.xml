@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd"
+        logicalFilePath="ru/perfdemo/liquibase/changelog/040-repair.xml">
+
+    <changeSet id="1" author="performance-demo">
+        <createTable tableName="REPAIR">
+            <column name="ID" type="${uuid.type}">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_REPAIR"/>
+            </column>
+            <column name="VERSION" type="int">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ACT_NUMBER" type="varchar(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="WAGON_ID" type="${uuid.type}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="DEPOT_ID" type="${uuid.type}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="KIND" type="varchar(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="START_DATE" type="date">
+                <constraints nullable="false"/>
+            </column>
+            <column name="END_DATE" type="date"/>
+            <column name="STATUS" type="varchar(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="COST" type="decimal(15,2)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="REPAIR" baseColumnNames="WAGON_ID"
+                                 constraintName="FK_REPAIR_ON_WAGON"
+                                 referencedTableName="WAGON" referencedColumnNames="ID"/>
+        <addForeignKeyConstraint baseTableName="REPAIR" baseColumnNames="DEPOT_ID"
+                                 constraintName="FK_REPAIR_ON_DEPOT"
+                                 referencedTableName="DEPOT" referencedColumnNames="ID"/>
+    </changeSet>
+
+    <!-- Индекс по номеру акта вынесен в отдельный набор изменений: его удаляет ветка perf/02 -->
+    <changeSet id="2" author="performance-demo">
+        <createIndex indexName="IDX_REPAIR_ACT_NUMBER" tableName="REPAIR" unique="true">
+            <column name="ACT_NUMBER"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="3" author="performance-demo">
+        <createIndex indexName="IDX_REPAIR_WAGON" tableName="REPAIR">
+            <column name="WAGON_ID"/>
+        </createIndex>
+        <createIndex indexName="IDX_REPAIR_DEPOT" tableName="REPAIR">
+            <column name="DEPOT_ID"/>
+        </createIndex>
+        <createIndex indexName="IDX_REPAIR_START_DATE" tableName="REPAIR">
+            <column name="START_DATE"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="4" author="performance-demo">
+        <createTable tableName="REPAIR_WORK">
+            <column name="ID" type="${uuid.type}">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_REPAIR_WORK"/>
+            </column>
+            <column name="VERSION" type="int">
+                <constraints nullable="false"/>
+            </column>
+            <column name="REPAIR_ID" type="${uuid.type}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="WORK_TYPE_ID" type="${uuid.type}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="QUANTITY" type="int">
+                <constraints nullable="false"/>
+            </column>
+            <column name="PRICE" type="decimal(12,2)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="AMOUNT" type="decimal(15,2)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="REPAIR_WORK" baseColumnNames="REPAIR_ID"
+                                 constraintName="FK_REPAIR_WORK_ON_REPAIR"
+                                 referencedTableName="REPAIR" referencedColumnNames="ID"
+                                 onDelete="CASCADE"/>
+        <addForeignKeyConstraint baseTableName="REPAIR_WORK" baseColumnNames="WORK_TYPE_ID"
+                                 constraintName="FK_REPAIR_WORK_ON_WORK_TYPE"
+                                 referencedTableName="WORK_TYPE" referencedColumnNames="ID"/>
+        <createIndex indexName="IDX_REPAIR_WORK_REPAIR" tableName="REPAIR_WORK">
+            <column name="REPAIR_ID"/>
+        </createIndex>
+        <createIndex indexName="IDX_REPAIR_WORK_WORK_TYPE" tableName="REPAIR_WORK">
+            <column name="WORK_TYPE_ID"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="5" author="performance-demo">
+        <createTable tableName="PART_REPLACEMENT">
+            <column name="ID" type="${uuid.type}">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PK_PART_REPLACEMENT"/>
+            </column>
+            <column name="VERSION" type="int">
+                <constraints nullable="false"/>
+            </column>
+            <column name="REPAIR_ID" type="${uuid.type}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="REMOVED_PART_ID" type="${uuid.type}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="INSTALLED_PART_ID" type="${uuid.type}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="REASON" type="varchar(255)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="PART_REPLACEMENT" baseColumnNames="REPAIR_ID"
+                                 constraintName="FK_PART_REPLACEMENT_ON_REPAIR"
+                                 referencedTableName="REPAIR" referencedColumnNames="ID"
+                                 onDelete="CASCADE"/>
+        <addForeignKeyConstraint baseTableName="PART_REPLACEMENT" baseColumnNames="REMOVED_PART_ID"
+                                 constraintName="FK_PART_REPLACEMENT_ON_REMOVED_PART"
+                                 referencedTableName="PART" referencedColumnNames="ID"/>
+        <addForeignKeyConstraint baseTableName="PART_REPLACEMENT" baseColumnNames="INSTALLED_PART_ID"
+                                 constraintName="FK_PART_REPLACEMENT_ON_INSTALLED_PART"
+                                 referencedTableName="PART" referencedColumnNames="ID"/>
+        <createIndex indexName="IDX_PART_REPLACEMENT_REPAIR" tableName="PART_REPLACEMENT">
+            <column name="REPAIR_ID"/>
+        </createIndex>
+        <createIndex indexName="IDX_PART_REPLACEMENT_REMOVED_PART" tableName="PART_REPLACEMENT">
+            <column name="REMOVED_PART_ID"/>
+        </createIndex>
+        <createIndex indexName="IDX_PART_REPLACEMENT_INSTALLED_PART" tableName="PART_REPLACEMENT">
+            <column name="INSTALLED_PART_ID"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>
