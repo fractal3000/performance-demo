@@ -1,5 +1,5 @@
 # Дашборды Jmix 3 из https://github.com/jmix-framework/jmix-grafana-dashboards.
-# Файлы JSON скачивают scripts/fetch-dashboards.ps1 или .sh в observability/grafana/dashboards.
+# Копии лежат в observability/grafana/dashboards; источники данных заменены на источники стека grafana/otel-lgtm.
 apiVersion: 1
 
 providers:
