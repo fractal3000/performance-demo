@@ -35,7 +35,14 @@ dependencies {
     implementation 'io.jmix.datatools:jmix-datatools-flowui-starter'
     implementation 'io.jmix.translations:jmix-translations-ru'
 
+    implementation 'io.jmix.gridexport:jmix-gridexport-flowui-starter'
+
     implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-restclient'
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+    implementation 'org.springframework.boot:spring-boot-starter-opentelemetry'
+    implementation 'io.micrometer:micrometer-registry-prometheus'
+    implementation 'com.github.ben-manes.caffeine:caffeine'
     implementation 'com.vaadin:vaadin-dev'
 
     runtimeOnly 'org.postgresql:postgresql'

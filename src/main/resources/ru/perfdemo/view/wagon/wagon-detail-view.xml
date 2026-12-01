@@ -66,6 +66,11 @@
             <entityComboBox id="ownerField" property="owner" itemsContainer="ownersDc"/>
             <integerField id="buildYearField" property="buildYear"/>
         </formLayout>
+        <h4 id="summaryHeader" text="msg://summaryHeader.text"/>
+        <vbox id="summaryBox" padding="false" spacing="false">
+            <span id="summaryTotalText"/>
+            <span id="summaryByKindText"/>
+        </vbox>
         <h4 id="partsHeader" text="msg://partsHeader.text"/>
         <dataGrid id="partsDataGrid"
                   width="100%"
