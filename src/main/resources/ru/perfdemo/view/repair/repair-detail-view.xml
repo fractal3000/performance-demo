@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<view xmlns="http://jmix.io/schema/flowui/view"
+      title="msg://RepairDetailView.title"
+      focusComponent="form">
+    <data>
+        <instance id="repairDc"
+                  class="ru.perfdemo.entity.Repair">
+            <fetchPlan extends="_base">
+                <property name="wagon" fetchPlan="_instance_name"/>
+                <property name="depot" fetchPlan="_instance_name"/>
+                <property name="works" fetchPlan="_base">
+                    <property name="workType" fetchPlan="_instance_name"/>
+                </property>
+                <property name="partReplacements" fetchPlan="_base">
+                    <property name="removedPart" fetchPlan="_instance_name"/>
+                    <property name="installedPart" fetchPlan="_instance_name"/>
+                </property>
+            </fetchPlan>
+            <loader id="repairDl"/>
+            <collection id="worksDc" property="works"/>
+            <collection id="partReplacementsDc" property="partReplacements"/>
+        </instance>
+        <collection id="depotsDc" class="ru.perfdemo.entity.Depot">
+            <fetchPlan extends="_instance_name"/>
+            <loader id="depotsDl" readOnly="true">
+                <query>
+                    <![CDATA[select e from Depot e order by e.name]]>
+                </query>
+            </loader>
+        </collection>
+    </data>
+    <actions>
+        <action id="saveCloseAction" type="detail_saveClose"/>
+        <action id="closeAction" type="detail_close"/>
+    </actions>
+    <facets>
+        <dataLoadCoordinator auto="true"/>
+    </facets>
+    <layout>
+        <formLayout id="form" dataContainer="repairDc">
+            <textField id="actNumberField" property="actNumber"/>
+            <!-- Вагонов 20 000: кандидаты ищутся запросом по введённому началу номера, а не загружаются целиком -->
+            <entityComboBox id="wagonField" property="wagon">
+                <itemsQuery class="ru.perfdemo.entity.Wagon"
+                            searchStringFormat="${inputString}%"
+                            escapeValueForLike="true"
+                            fetchPlan="_instance_name">
+                    <query>
+                        <![CDATA[select e from Wagon e
+                        where e.number like :searchString escape '\'
+                        order by e.number]]>
+                    </query>
+                </itemsQuery>
+            </entityComboBox>
+            <entityComboBox id="depotField" property="depot" itemsContainer="depotsDc"/>
+            <comboBox id="kindField" property="kind"/>
+            <datePicker id="startDateField" property="startDate"/>
+            <datePicker id="endDateField" property="endDate"/>
+            <comboBox id="statusField" property="status"/>
+            <bigDecimalField id="costField" property="cost" readOnly="true"/>
+        </formLayout>
+        <h4 id="worksHeader" text="msg://worksHeader.text"/>
+        <hbox id="worksButtonsPanel" classNames="buttons-panel">
+            <button id="createWorkButton" action="worksDataGrid.createAction"/>
+            <button id="editWorkButton" action="worksDataGrid.editAction"/>
+            <button id="removeWorkButton" action="worksDataGrid.removeAction"/>
+        </hbox>
+        <dataGrid id="worksDataGrid"
+                  width="100%"
+                  height="20em"
+                  dataContainer="worksDc">
+            <actions>
+                <action id="createAction" type="list_create">
+                    <properties>
+                        <property name="openMode" value="DIALOG"/>
+                    </properties>
+                </action>
+                <action id="editAction" type="list_edit">
+                    <properties>
+                        <property name="openMode" value="DIALOG"/>
+                    </properties>
+                </action>
+                <action id="removeAction" type="list_remove"/>
+            </actions>
+            <columns resizable="true">
+                <column property="workType"/>
+                <column property="quantity"/>
+                <column property="price"/>
+                <column property="amount"/>
+            </columns>
+        </dataGrid>
+        <h4 id="partReplacementsHeader" text="msg://partReplacementsHeader.text"/>
+        <hbox id="partReplacementsButtonsPanel" classNames="buttons-panel">
+            <button id="createPartReplacementButton" action="partReplacementsDataGrid.createAction"/>
+            <button id="editPartReplacementButton" action="partReplacementsDataGrid.editAction"/>
+            <button id="removePartReplacementButton" action="partReplacementsDataGrid.removeAction"/>
+        </hbox>
+        <dataGrid id="partReplacementsDataGrid"
+                  width="100%"
+                  height="14em"
+                  dataContainer="partReplacementsDc">
+            <actions>
+                <action id="createAction" type="list_create">
+                    <properties>
+                        <property name="openMode" value="DIALOG"/>
+                    </properties>
+                </action>
+                <action id="editAction" type="list_edit">
+                    <properties>
+                        <property name="openMode" value="DIALOG"/>
+                    </properties>
+                </action>
+                <action id="removeAction" type="list_remove"/>
+            </actions>
+            <columns resizable="true">
+                <column property="removedPart"/>
+                <column property="installedPart"/>
+                <column property="reason"/>
+            </columns>
+        </dataGrid>
+        <hbox id="detailActions">
+            <button id="saveAndCloseButton" action="saveCloseAction"/>
+            <button id="closeButton" action="closeAction"/>
+        </hbox>
+    </layout>
+</view>

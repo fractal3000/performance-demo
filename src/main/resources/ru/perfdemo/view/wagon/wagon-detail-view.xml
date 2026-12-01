@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<view xmlns="http://jmix.io/schema/flowui/view"
+      title="msg://WagonDetailView.title"
+      focusComponent="form">
+    <data>
+        <instance id="wagonDc"
+                  class="ru.perfdemo.entity.Wagon">
+            <fetchPlan extends="_base">
+                <property name="type" fetchPlan="_instance_name"/>
+                <property name="owner" fetchPlan="_instance_name"/>
+            </fetchPlan>
+            <loader id="wagonDl"/>
+        </instance>
+        <collection id="wagonTypesDc" class="ru.perfdemo.entity.WagonType">
+            <fetchPlan extends="_instance_name"/>
+            <loader id="wagonTypesDl" readOnly="true">
+                <query>
+                    <![CDATA[select e from WagonType e order by e.name]]>
+                </query>
+            </loader>
+        </collection>
+        <collection id="ownersDc" class="ru.perfdemo.entity.Owner">
+            <fetchPlan extends="_instance_name"/>
+            <loader id="ownersDl" readOnly="true">
+                <query>
+                    <![CDATA[select e from Owner e order by e.name]]>
+                </query>
+            </loader>
+        </collection>
+        <collection id="partsDc" class="ru.perfdemo.entity.Part">
+            <fetchPlan extends="_base">
+                <property name="partType" fetchPlan="_instance_name"/>
+            </fetchPlan>
+            <loader id="partsDl" readOnly="true">
+                <query>
+                    <![CDATA[select e from Part e where e.wagon = :container_wagonDc
+                    order by e.factoryNumber]]>
+                </query>
+            </loader>
+        </collection>
+        <!-- История ремонтов загружается отдельным запросом постранично, а не коллекцией вагона:
+             у старых вагонов ремонтов десятки -->
+        <collection id="repairsDc" class="ru.perfdemo.entity.Repair">
+            <fetchPlan extends="_base">
+                <property name="depot" fetchPlan="_instance_name"/>
+            </fetchPlan>
+            <loader id="repairsDl" readOnly="true">
+                <query>
+                    <![CDATA[select e from Repair e where e.wagon = :container_wagonDc
+                    order by e.startDate desc]]>
+                </query>
+            </loader>
+        </collection>
+    </data>
+    <actions>
+        <action id="saveCloseAction" type="detail_saveClose"/>
+        <action id="closeAction" type="detail_close"/>
+    </actions>
+    <facets>
+        <dataLoadCoordinator auto="true"/>
+    </facets>
+    <layout>
+        <formLayout id="form" dataContainer="wagonDc">
+            <textField id="numberField" property="number"/>
+            <entityComboBox id="typeField" property="type" itemsContainer="wagonTypesDc"/>
+            <entityComboBox id="ownerField" property="owner" itemsContainer="ownersDc"/>
+            <integerField id="buildYearField" property="buildYear"/>
+        </formLayout>
+        <h4 id="partsHeader" text="msg://partsHeader.text"/>
+        <dataGrid id="partsDataGrid"
+                  width="100%"
+                  height="16em"
+                  dataContainer="partsDc">
+            <columns resizable="true">
+                <column property="partType"/>
+                <column property="factoryNumber"/>
+                <column property="manufactureYear"/>
+                <column property="condition"/>
+            </columns>
+        </dataGrid>
+        <hbox id="repairsHeaderPanel" width="100%" alignItems="BASELINE">
+            <h4 id="repairsHeader" text="msg://repairsHeader.text"/>
+            <simplePagination id="repairsPagination" dataLoader="repairsDl"/>
+        </hbox>
+        <dataGrid id="repairsDataGrid"
+                  width="100%"
+                  height="20em"
+                  dataContainer="repairsDc">
+            <columns resizable="true">
+                <column property="actNumber"/>
+                <column property="depot"/>
+                <column property="kind"/>
+                <column property="startDate"/>
+                <column property="endDate"/>
+                <column property="status"/>
+                <column property="cost"/>
+            </columns>
+        </dataGrid>
+        <hbox id="detailActions">
+            <button id="saveAndCloseButton" action="saveCloseAction"/>
+            <button id="closeButton" action="closeAction"/>
+        </hbox>
+    </layout>
+</view>

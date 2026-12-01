@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd"
+        logicalFilePath="ru/perfdemo/liquibase/changelog/050-master-user.xml">
+
+    <changeSet id="1" author="performance-demo">
+        <insert tableName="USER_">
+            <column name="ID" value="3c1e8f5a-6b2d-4f7e-9a10-5d2c7b8e4f01"/>
+            <column name="VERSION" value="1"/>
+            <column name="USERNAME" value="master"/>
+            <column name="FIRST_NAME" value="Мастер"/>
+            <column name="LAST_NAME" value="депо"/>
+            <column name="PASSWORD" value="{noop}master"/>
+            <column name="ACTIVE" valueBoolean="true"/>
+        </insert>
+        <insert tableName="SEC_ROLE_ASSIGNMENT">
+            <column name="ID" value="7a4b2c90-1d3e-4f5a-8b6c-9d0e1f2a3b01"/>
+            <column name="VERSION" value="1"/>
+            <column name="USERNAME" value="master"/>
+            <column name="ROLE_CODE" value="depot-master"/>
+            <column name="ROLE_TYPE" value="resource"/>
+        </insert>
+        <insert tableName="SEC_ROLE_ASSIGNMENT">
+            <column name="ID" value="7a4b2c90-1d3e-4f5a-8b6c-9d0e1f2a3b02"/>
+            <column name="VERSION" value="1"/>
+            <column name="USERNAME" value="master"/>
+            <column name="ROLE_CODE" value="ui-minimal"/>
+            <column name="ROLE_TYPE" value="resource"/>
+        </insert>
+    </changeSet>
+
+</databaseChangeLog>

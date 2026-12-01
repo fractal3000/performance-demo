@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<view xmlns="http://jmix.io/schema/flowui/view"
+      title="msg://WorkTypeDetailView.title"
+      focusComponent="form">
+    <data>
+        <instance id="workTypeDc"
+                  class="ru.perfdemo.entity.WorkType">
+            <fetchPlan extends="_base"/>
+            <loader id="workTypeDl"/>
+        </instance>
+    </data>
+    <actions>
+        <action id="saveCloseAction" type="detail_saveClose"/>
+        <action id="closeAction" type="detail_close"/>
+    </actions>
+    <facets>
+        <dataLoadCoordinator auto="true"/>
+    </facets>
+    <layout>
+        <formLayout id="form" dataContainer="workTypeDc">
+            <textField id="codeField" property="code"/>
+            <textField id="nameField" property="name"/>
+            <bigDecimalField id="normHoursField" property="normHours"/>
+            <bigDecimalField id="priceField" property="price"/>
+        </formLayout>
+        <hbox id="detailActions">
+            <button id="saveAndCloseButton" action="saveCloseAction"/>
+            <button id="closeButton" action="closeAction"/>
+        </hbox>
+    </layout>
+</view>

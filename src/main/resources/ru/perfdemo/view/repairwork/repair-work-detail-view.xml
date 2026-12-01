@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<view xmlns="http://jmix.io/schema/flowui/view"
+      title="msg://RepairWorkDetailView.title"
+      focusComponent="form">
+    <data>
+        <instance id="repairWorkDc"
+                  class="ru.perfdemo.entity.RepairWork">
+            <fetchPlan extends="_base">
+                <property name="workType" fetchPlan="_base"/>
+            </fetchPlan>
+            <loader id="repairWorkDl"/>
+        </instance>
+        <collection id="workTypesDc" class="ru.perfdemo.entity.WorkType">
+            <fetchPlan extends="_base"/>
+            <loader id="workTypesDl" readOnly="true">
+                <query>
+                    <![CDATA[select e from WorkType e order by e.name]]>
+                </query>
+            </loader>
+        </collection>
+    </data>
+    <actions>
+        <action id="saveCloseAction" type="detail_saveClose"/>
+        <action id="closeAction" type="detail_close"/>
+    </actions>
+    <facets>
+        <dataLoadCoordinator auto="true"/>
+    </facets>
+    <layout>
+        <formLayout id="form" dataContainer="repairWorkDc">
+            <entityComboBox id="workTypeField" property="workType" itemsContainer="workTypesDc"/>
+            <integerField id="quantityField" property="quantity"/>
+            <bigDecimalField id="priceField" property="price"/>
+            <bigDecimalField id="amountField" property="amount" readOnly="true"/>
+        </formLayout>
+        <hbox id="detailActions">
+            <button id="saveAndCloseButton" action="saveCloseAction"/>
+            <button id="closeButton" action="closeAction"/>
+        </hbox>
+    </layout>
+</view>

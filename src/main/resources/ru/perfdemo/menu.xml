@@ -1,7 +1,20 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <menu-config xmlns="http://jmix.io/schema/flowui/menu">
 
-    <menu id="application" title="msg://ru.perfdemo/menu.application.title" opened="true">
+    <menu id="depot" title="msg://ru.perfdemo/menu.depot.title" opened="true">
+        <item view="Repair.list" title="msg://ru.perfdemo.view.repair/RepairListView.title"/>
+        <item view="Wagon.list" title="msg://ru.perfdemo.view.wagon/WagonListView.title"/>
+    </menu>
+
+    <menu id="dictionaries" title="msg://ru.perfdemo/menu.dictionaries.title" opened="false">
+        <item view="Depot.list" title="msg://ru.perfdemo.view.depot/DepotListView.title"/>
+        <item view="Owner.list" title="msg://ru.perfdemo.view.owner/OwnerListView.title"/>
+        <item view="WagonType.list" title="msg://ru.perfdemo.view.wagontype/WagonTypeListView.title"/>
+        <item view="PartType.list" title="msg://ru.perfdemo.view.parttype/PartTypeListView.title"/>
+        <item view="WorkType.list" title="msg://ru.perfdemo.view.worktype/WorkTypeListView.title"/>
+    </menu>
+
+    <menu id="application" title="msg://ru.perfdemo/menu.application.title" opened="false">
         <item view="User.list" title="msg://ru.perfdemo.view.user/UserListView.title"/>
     </menu>
 

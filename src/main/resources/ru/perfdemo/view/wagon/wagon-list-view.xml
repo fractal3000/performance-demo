@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<view xmlns="http://jmix.io/schema/flowui/view"
+      title="msg://WagonListView.title"
+      focusComponent="wagonsDataGrid">
+    <data>
+        <collection id="wagonsDc"
+                    class="ru.perfdemo.entity.Wagon">
+            <!-- Тип и собственник показываются в колонках, поэтому входят в план загрузки -->
+            <fetchPlan extends="_base">
+                <property name="type" fetchPlan="_instance_name"/>
+                <property name="owner" fetchPlan="_instance_name"/>
+            </fetchPlan>
+            <loader id="wagonsDl" readOnly="true">
+                <query>
+                    <![CDATA[select e from Wagon e order by e.number]]>
+                </query>
+            </loader>
+        </collection>
+    </data>
+    <actions>
+        <action id="selectAction" type="lookup_select"/>
+        <action id="discardAction" type="lookup_discard"/>
+    </actions>
+    <facets>
+        <dataLoadCoordinator auto="true"/>
+        <urlQueryParameters>
+            <propertyFilter component="numberFilter"/>
+            <propertyFilter component="ownerFilter"/>
+            <propertyFilter component="typeFilter"/>
+            <pagination component="pagination"/>
+        </urlQueryParameters>
+    </facets>
+    <layout>
+        <hbox id="filtersPanel" wrap="true" width="100%">
+            <propertyFilter id="numberFilter" dataLoader="wagonsDl"
+                            property="number" operation="EQUAL" operationEditable="false"/>
+            <propertyFilter id="ownerFilter" dataLoader="wagonsDl"
+                            property="owner" operation="EQUAL" operationEditable="false"/>
+            <propertyFilter id="typeFilter" dataLoader="wagonsDl"
+                            property="type" operation="EQUAL" operationEditable="false"/>
+        </hbox>
+        <!-- Вагоны приходят из внешней системы учёта вагонного парка: в приложении они только просматриваются -->
+        <hbox id="buttonsPanel" wrap="true" width="100%">
+            <startSlot>
+                <button id="readButton" action="wagonsDataGrid.readAction"/>
+            </startSlot>
+            <endSlot>
+                <simplePagination id="pagination" dataLoader="wagonsDl"/>
+            </endSlot>
+        </hbox>
+        <dataGrid id="wagonsDataGrid"
+                  width="100%"
+                  minHeight="20em"
+                  columnReorderingAllowed="true"
+                  dataContainer="wagonsDc">
+            <actions>
+                <action id="readAction" type="list_read"/>
+            </actions>
+            <columns resizable="true">
+                <column property="number"/>
+                <column property="type"/>
+                <column property="owner"/>
+                <column property="buildYear"/>
+            </columns>
+        </dataGrid>
+        <hbox id="lookupActions" visible="false">
+            <button id="selectButton" action="selectAction"/>
+            <button id="discardButton" action="discardAction"/>
+        </hbox>
+    </layout>
+</view>

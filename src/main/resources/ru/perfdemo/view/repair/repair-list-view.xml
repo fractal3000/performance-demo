@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<view xmlns="http://jmix.io/schema/flowui/view"
+      title="msg://RepairListView.title"
+      focusComponent="repairsDataGrid">
+    <data>
+        <collection id="repairsDc"
+                    class="ru.perfdemo.entity.Repair">
+            <!-- Колонка "Собственник" читает wagon.owner: собственник входит в план загрузки
+                 вместе с вагоном, и страница списка загружается одним запросом, без запроса на каждую строку -->
+            <fetchPlan extends="_base">
+                <property name="wagon" fetchPlan="_instance_name">
+                    <property name="owner" fetchPlan="_instance_name"/>
+                </property>
+                <property name="depot" fetchPlan="_instance_name"/>
+            </fetchPlan>
+            <loader id="repairsDl" readOnly="true">
+                <query>
+                    <![CDATA[select e from Repair e order by e.startDate desc, e.actNumber]]>
+                </query>
+            </loader>
+        </collection>
+    </data>
+    <actions>
+        <action id="selectAction" type="lookup_select"/>
+        <action id="discardAction" type="lookup_discard"/>
+    </actions>
+    <facets>
+        <dataLoadCoordinator auto="true"/>
+        <urlQueryParameters>
+            <propertyFilter component="startDateFromFilter"/>
+            <propertyFilter component="startDateToFilter"/>
+            <propertyFilter component="depotFilter"/>
+            <propertyFilter component="ownerFilter"/>
+            <propertyFilter component="actNumberFilter"/>
+            <pagination component="pagination"/>
+        </urlQueryParameters>
+    </facets>
+    <layout>
+        <hbox id="filtersPanel" wrap="true" width="100%">
+            <propertyFilter id="startDateFromFilter" dataLoader="repairsDl"
+                            property="startDate" operation="GREATER_OR_EQUAL" operationEditable="false"
+                            parameterName="startDateFrom"
+                            label="msg://startDateFromFilter.label"/>
+            <propertyFilter id="startDateToFilter" dataLoader="repairsDl"
+                            property="startDate" operation="LESS_OR_EQUAL" operationEditable="false"
+                            parameterName="startDateTo"
+                            label="msg://startDateToFilter.label"/>
+            <propertyFilter id="depotFilter" dataLoader="repairsDl"
+                            property="depot" operation="EQUAL" operationEditable="false"/>
+            <propertyFilter id="ownerFilter" dataLoader="repairsDl"
+                            property="wagon.owner" operation="EQUAL" operationEditable="false"
+                            label="msg://ownerFilter.label"/>
+            <propertyFilter id="actNumberFilter" dataLoader="repairsDl"
+                            property="actNumber" operation="EQUAL" operationEditable="false"/>
+        </hbox>
+        <hbox id="buttonsPanel" wrap="true" width="100%">
+            <startSlot>
+                <button id="createButton" action="repairsDataGrid.createAction"/>
+                <button id="editButton" action="repairsDataGrid.editAction"/>
+                <button id="removeButton" action="repairsDataGrid.removeAction"/>
+            </startSlot>
+            <endSlot>
+                <simplePagination id="pagination" dataLoader="repairsDl"/>
+            </endSlot>
+        </hbox>
+        <dataGrid id="repairsDataGrid"
+                  width="100%"
+                  minHeight="20em"
+                  columnReorderingAllowed="true"
+                  dataContainer="repairsDc">
+            <actions>
+                <action id="createAction" type="list_create"/>
+                <action id="editAction" type="list_edit"/>
+                <action id="removeAction" type="list_remove"/>
+            </actions>
+            <columns resizable="true">
+                <column property="actNumber"/>
+                <column property="wagon" header="msg://wagonColumn.header"/>
+                <column key="owner" property="wagon.owner" header="msg://ownerColumn.header"/>
+                <column property="depot"/>
+                <column property="kind"/>
+                <column property="startDate"/>
+                <column property="endDate"/>
+                <column property="cost"/>
+            </columns>
+        </dataGrid>
+        <hbox id="lookupActions" visible="false">
+            <button id="selectButton" action="selectAction"/>
+            <button id="discardButton" action="discardAction"/>
+        </hbox>
+    </layout>
+</view>

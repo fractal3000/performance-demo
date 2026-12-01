@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<view xmlns="http://jmix.io/schema/flowui/view"
+      title="msg://PartReplacementDetailView.title"
+      focusComponent="form">
+    <data>
+        <instance id="partReplacementDc"
+                  class="ru.perfdemo.entity.PartReplacement">
+            <fetchPlan extends="_base">
+                <property name="removedPart" fetchPlan="_instance_name"/>
+                <property name="installedPart" fetchPlan="_instance_name"/>
+            </fetchPlan>
+            <loader id="partReplacementDl"/>
+        </instance>
+    </data>
+    <actions>
+        <action id="saveCloseAction" type="detail_saveClose"/>
+        <action id="closeAction" type="detail_close"/>
+    </actions>
+    <facets>
+        <dataLoadCoordinator auto="true"/>
+    </facets>
+    <layout>
+        <formLayout id="form" dataContainer="partReplacementDc">
+            <!-- Деталей 170 000: кандидаты ищутся запросом по началу заводского номера -->
+            <entityComboBox id="removedPartField" property="removedPart">
+                <itemsQuery class="ru.perfdemo.entity.Part"
+                            searchStringFormat="${inputString}%"
+                            escapeValueForLike="true"
+                            fetchPlan="_instance_name">
+                    <query>
+                        <![CDATA[select e from Part e
+                        where e.factoryNumber like :searchString escape '\'
+                        order by e.factoryNumber]]>
+                    </query>
+                </itemsQuery>
+            </entityComboBox>
+            <entityComboBox id="installedPartField" property="installedPart">
+                <itemsQuery class="ru.perfdemo.entity.Part"
+                            searchStringFormat="${inputString}%"
+                            escapeValueForLike="true"
+                            fetchPlan="_instance_name">
+                    <query>
+                        <![CDATA[select e from Part e
+                        where e.factoryNumber like :searchString escape '\'
+                        order by e.factoryNumber]]>
+                    </query>
+                </itemsQuery>
+            </entityComboBox>
+            <textField id="reasonField" property="reason"/>
+        </formLayout>
+        <hbox id="detailActions">
+            <button id="saveAndCloseButton" action="saveCloseAction"/>
+            <button id="closeButton" action="closeAction"/>
+        </hbox>
+    </layout>
+</view>

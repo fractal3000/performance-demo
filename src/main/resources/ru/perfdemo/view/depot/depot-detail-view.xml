@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<view xmlns="http://jmix.io/schema/flowui/view"
+      title="msg://DepotDetailView.title"
+      focusComponent="form">
+    <data>
+        <instance id="depotDc"
+                  class="ru.perfdemo.entity.Depot">
+            <fetchPlan extends="_base"/>
+            <loader id="depotDl"/>
+        </instance>
+    </data>
+    <actions>
+        <action id="saveCloseAction" type="detail_saveClose"/>
+        <action id="closeAction" type="detail_close"/>
+    </actions>
+    <facets>
+        <dataLoadCoordinator auto="true"/>
+    </facets>
+    <layout>
+        <formLayout id="form" dataContainer="depotDc">
+            <textField id="codeField" property="code"/>
+            <textField id="nameField" property="name"/>
+            <textField id="railwayField" property="railway"/>
+        </formLayout>
+        <hbox id="detailActions">
+            <button id="saveAndCloseButton" action="saveCloseAction"/>
+            <button id="closeButton" action="closeAction"/>
+        </hbox>
+    </layout>
+</view>
