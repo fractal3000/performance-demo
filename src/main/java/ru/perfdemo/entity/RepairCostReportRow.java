@@ -10,7 +10,8 @@ import java.math.BigDecimal;
 import java.util.UUID;
 
 /**
- * Строка справки «Стоимость ремонтов»: депо, собственник, число ремонтов и их стоимость за период.
+ * Строка справки «Стоимость ремонтов»: депо, собственник, число ремонтов, число вагонов и стоимость
+ * ремонтов за период.
  */
 @JmixEntity(annotatedPropertiesOnly = true)
 public class RepairCostReportRow {
@@ -29,6 +30,9 @@ public class RepairCostReportRow {
 
     @JmixProperty(mandatory = true)
     private Long repairCount;
+
+    @JmixProperty(mandatory = true)
+    private Long wagonCount;
 
     @JmixProperty(mandatory = true)
     private BigDecimal totalCost;
@@ -63,6 +67,14 @@ public class RepairCostReportRow {
 
     public void setRepairCount(Long repairCount) {
         this.repairCount = repairCount;
+    }
+
+    public Long getWagonCount() {
+        return wagonCount;
+    }
+
+    public void setWagonCount(Long wagonCount) {
+        this.wagonCount = wagonCount;
     }
 
     public BigDecimal getTotalCost() {

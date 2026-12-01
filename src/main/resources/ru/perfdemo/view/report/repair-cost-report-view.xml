@@ -23,6 +23,7 @@
                 <column property="depotName"/>
                 <column property="ownerName"/>
                 <column property="repairCount"/>
+                <column property="wagonCount"/>
                 <column property="totalCost"/>
             </columns>
         </dataGrid>

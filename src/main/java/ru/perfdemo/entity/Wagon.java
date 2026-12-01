@@ -19,11 +19,6 @@ import java.util.UUID;
 /**
  * Вагон. Идентификатор назначает внешняя система учёта вагонного парка, поэтому
  * у поля id нет {@code @JmixGeneratedValue}.
- * <p>
- * Следствие: у таких сущностей Jmix {@code hashCode()} константный
- * (https://github.com/jmix-framework/jmix/issues/5571), и HashSet или HashMap из
- * тысяч вагонов вырождается в список с квадратичным временем. Массовая обработка
- * берёт проекцию через {@code DataManager.loadValues()}, а не сущности в коллекциях.
  */
 @JmixEntity
 @Table(name = "WAGON", indexes = {

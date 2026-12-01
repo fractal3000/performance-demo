@@ -1,16 +1,25 @@
 package ru.perfdemo.service;
 
 import io.jmix.core.DataManager;
-import io.jmix.core.entity.KeyValueEntity;
+import io.jmix.core.FetchPlan;
 import io.micrometer.observation.Observation;
 import io.micrometer.observation.ObservationRegistry;
 import org.springframework.stereotype.Service;
+import ru.perfdemo.entity.Repair;
 import ru.perfdemo.entity.RepairCostReportRow;
+import ru.perfdemo.entity.Wagon;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 public class RepairCostReportService {
@@ -28,10 +37,8 @@ public class RepairCostReportService {
      * по депо и собственникам вагонов.
      */
     public List<RepairCostReportRow> build(LocalDate from, LocalDate to) {
-        // Правильное решение: собственное наблюдение «построение справки». Таймер
-        // depot.report.build с меткой длины периода показывает, как время зависит от периода:
-        // линейно при проекции, квадратично при сущностях в HashMap (ветка perf/03).
-        // Сами даты меняются от запуска к запуску, поэтому они только в трассе.
+        // Собственное наблюдение «построение справки»: таймер depot.report.build с меткой длины
+        // периода. Сами даты меняются от запуска к запуску, поэтому они только в трассе.
         return Observation.createNotStarted("depot.report.build", observationRegistry)
                 .contextualName("build repair cost report")
                 .lowCardinalityKeyValue("report", "repair-cost")
@@ -42,21 +49,43 @@ public class RepairCostReportService {
     }
 
     private List<RepairCostReportRow> load(LocalDate from, LocalDate to) {
-        // Правильное решение: справку строит проекция (loadValues) с группировкой в базе. Загрузка
-        // ремонтов с вагонами как сущностей и раскладка их в HashMap по вагону вырождается в
-        // квадратичное время: у вагона константный hashCode (jmix#5571, см. Wagon), ветка perf/03.
-        List<KeyValueEntity> rows = dataManager.loadValues("""
-                        select d.name, o.name, count(r), sum(r.cost)
-                        from Repair r join r.depot d join r.wagon w join w.owner o
-                        where r.startDate >= :from and r.startDate <= :to
-                        group by d.id, d.name, o.id, o.name
-                        order by d.name, o.name""")
-                .properties("depotName", "ownerName", "repairCount", "totalCost")
+        List<Repair> repairs = dataManager.load(Repair.class)
+                .query("select r from Repair r where r.startDate >= :from and r.startDate <= :to")
                 .parameter("from", from)
                 .parameter("to", to)
+                .fetchPlan(fp -> fp.addFetchPlan(FetchPlan.BASE)
+                        .add("depot", FetchPlan.BASE)
+                        .add("wagon", wagon -> wagon
+                                .addFetchPlan(FetchPlan.BASE)
+                                .add("owner", FetchPlan.BASE)))
                 .list();
 
-        return rows.stream().map(this::toRow).toList();
+        // Вагон считается один раз в каждой строке справки, сколько бы ремонтов в этом депо у него ни было
+        Map<Wagon, List<Repair>> repairsByWagon = repairs.stream()
+                .collect(Collectors.groupingBy(Repair::getWagon));
+
+        Map<RowKey, RepairCostReportRow> rows = new HashMap<>();
+        repairsByWagon.forEach((wagon, wagonRepairs) -> {
+            Set<RowKey> rowsOfWagon = new HashSet<>();
+            for (Repair repair : wagonRepairs) {
+                RowKey key = new RowKey(repair.getDepot().getId(), wagon.getOwner().getId());
+                RepairCostReportRow row = rows.computeIfAbsent(key,
+                        k -> newRow(repair.getDepot().getName(), wagon.getOwner().getName()));
+                row.setRepairCount(row.getRepairCount() + 1);
+                row.setTotalCost(row.getTotalCost().add(repair.getCost()));
+                if (rowsOfWagon.add(key)) {
+                    row.setWagonCount(row.getWagonCount() + 1);
+                }
+            }
+        });
+
+        return rows.values().stream()
+                .sorted(Comparator.comparing(RepairCostReportRow::getDepotName)
+                        .thenComparing(RepairCostReportRow::getOwnerName))
+                .toList();
+    }
+
+    private record RowKey(UUID depotId, UUID ownerId) {
     }
 
     static String periodBucket(LocalDate from, LocalDate to) {
@@ -70,12 +99,13 @@ public class RepairCostReportService {
         return days <= 366 ? "year" : "over-year";
     }
 
-    private RepairCostReportRow toRow(KeyValueEntity value) {
+    private RepairCostReportRow newRow(String depotName, String ownerName) {
         RepairCostReportRow row = dataManager.create(RepairCostReportRow.class);
-        row.setDepotName(value.getValue("depotName"));
-        row.setOwnerName(value.getValue("ownerName"));
-        row.setRepairCount(value.<Number>getValue("repairCount").longValue());
-        row.setTotalCost(value.<BigDecimal>getValue("totalCost"));
+        row.setDepotName(depotName);
+        row.setOwnerName(ownerName);
+        row.setRepairCount(0L);
+        row.setWagonCount(0L);
+        row.setTotalCost(BigDecimal.ZERO);
         return row;
     }
 }

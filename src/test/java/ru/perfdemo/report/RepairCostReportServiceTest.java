@@ -60,6 +60,7 @@ class RepairCostReportServiceTest {
                 .satisfies(row -> {
                     assertThat(row.getOwnerName()).isEqualTo(data.owner.getName());
                     assertThat(row.getRepairCount()).isEqualTo(1);
+                    assertThat(row.getWagonCount()).isEqualTo(1);
                     assertThat(row.getTotalCost()).isEqualByComparingTo("2451.50");
                 });
     }
