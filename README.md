@@ -69,7 +69,6 @@ docker compose --profile observability up -d
 
 Собственные метрики приложения: `depot_repair_close_seconds` (закрытие ремонта, метка `outcome`),
 `depot_report_build_seconds` (справка, метка `report_period`: month, quarter, year, over-year),
-`cache_gets_total{cache="wagonSummary"}` и `cache_size{cache="wagonSummary"}` (кеш сводки по вагону),
 `hikaricp_connections_*` (пул соединений), `http_client_requests_seconds{uri="/api/repairs/closed"}`
 (вызовы реестра).
 
@@ -103,7 +102,7 @@ Drilldown, Profiles, сервис `depot`, и в строке Profiles дашб�
 
 | Запрос | Ответ |
 |---|---|
-| `GET /api/wagons/{номер}/summary` | сводка по ремонтам вагона; 404, если вагона нет |
+| `GET /api/wagons/{номер}/summary` | сводка по ремонтам вагона и история ремонтов с работами; 404, если вагона нет |
 | `POST /api/repairs/{номер акта}/close` | закрывает ремонт и уведомляет реестр; 404, если акта нет; 409, если уже закрыт |
 
 ```bash
@@ -182,8 +181,7 @@ IMP-000001;54427785;D029;CURRENT;2026-11-08;2026-11-09;W083;4
   `setDiscardSaved(true)` (`RepairImportService.java`).
 - «Реестр собственников» вызывается после фиксации транзакции (`RepairCloseService.java`),
   клиентом из `RestClient.Builder` с таймаутами соединения и ответа (`OwnerRegistryClient.java`).
-- Сводка по вагону считается одним агрегатным запросом и кешируется ограниченным кешем
-  Caffeine: размер и время жизни (`WagonSummaryService.java`).
+- Итоги сводки по вагону считаются агрегатным запросом (`WagonSummaryService.java`).
 - Собственные наблюдения на закрытии ремонта и построении справки, метки только с малым числом
   значений (`RepairCloseService.java`, `RepairCostReportService.java`).
 - Наблюдаемость Jmix 3 в профиле `observability` (`application-observability.properties`,

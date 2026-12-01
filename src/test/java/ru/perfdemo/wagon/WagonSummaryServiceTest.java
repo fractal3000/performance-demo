@@ -52,6 +52,10 @@ class WagonSummaryServiceTest {
             assertThat(kind.repairCount()).isEqualTo(1);
             assertThat(kind.totalCost()).isEqualByComparingTo("2451.50");
         });
+        assertThat(summary.repairs()).singleElement().satisfies(repair -> {
+            assertThat(repair.actNumber()).isEqualTo(data.repair.getActNumber());
+            assertThat(repair.works()).hasSize(2);
+        });
     }
 
     @Test

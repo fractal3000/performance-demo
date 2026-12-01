@@ -1,43 +1,35 @@
 package ru.perfdemo.service;
 
-import com.github.benmanes.caffeine.cache.Cache;
-import com.github.benmanes.caffeine.cache.Caffeine;
 import io.jmix.core.DataManager;
 import io.jmix.core.entity.KeyValueEntity;
-import io.micrometer.core.instrument.MeterRegistry;
-import io.micrometer.core.instrument.binder.cache.CaffeineCacheMetrics;
 import org.jspecify.annotations.Nullable;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import ru.perfdemo.entity.RepairKind;
 
 import java.math.BigDecimal;
-import java.time.Duration;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 @Service
 public class WagonSummaryService {
 
-    private final DataManager dataManager;
-    private final Cache<String, WagonSummary> cache;
+    // Сводка считается не чаще раза в минуту на вагон: ключ включает минуту запроса
+    private static final Map<SummaryKey, WagonSummary> SUMMARIES = new ConcurrentHashMap<>();
 
-    public WagonSummaryService(DataManager dataManager,
-                               MeterRegistry meterRegistry,
-                               @Value("${depot.wagon-summary.cache.maximum-size:5000}") long maximumSize,
-                               @Value("${depot.wagon-summary.cache.expire-after-write:10m}") Duration expireAfterWrite) {
+    private record SummaryKey(String wagonNumber, LocalDateTime minute) {
+    }
+
+    private final DataManager dataManager;
+
+    public WagonSummaryService(DataManager dataManager) {
         this.dataManager = dataManager;
-        // Правильное решение: кеш ограничен и по числу записей, и по времени жизни. Неограниченная
-        // карта растёт с каждым новым вагоном и при 20 000 вагонов съедает кучу (ветка perf/06).
-        this.cache = CaffeineCacheMetrics.monitor(meterRegistry,
-                Caffeine.newBuilder()
-                        .maximumSize(maximumSize)
-                        .expireAfterWrite(expireAfterWrite)
-                        .recordStats()
-                        .<String, WagonSummary>build(),
-                "wagonSummary");
     }
 
     /**
@@ -45,14 +37,22 @@ public class WagonSummaryService {
      */
     @Nullable
     public WagonSummary getSummary(String wagonNumber) {
-        return cache.get(wagonNumber, this::calculate);
+        SummaryKey key = new SummaryKey(wagonNumber, LocalDateTime.now().truncatedTo(ChronoUnit.MINUTES));
+        WagonSummary summary = SUMMARIES.get(key);
+        if (summary == null) {
+            summary = calculate(wagonNumber);
+            if (summary != null) {
+                SUMMARIES.put(key, summary);
+            }
+        }
+        return summary;
     }
 
     public void evict(String wagonNumber) {
-        cache.invalidate(wagonNumber);
+        SUMMARIES.keySet().removeIf(key -> key.wagonNumber().equals(wagonNumber));
     }
 
-    // Правильное решение: сводку считает база одним агрегатным запросом, ремонты как сущности не загружаются
+    // Итоги считает база агрегатным запросом, ремонты как сущности не загружаются
     @Nullable
     WagonSummary calculate(String wagonNumber) {
         List<KeyValueEntity> rows = dataManager.loadValues("""
@@ -83,7 +83,32 @@ public class WagonSummaryService {
             byKind.add(new WagonSummary.KindSummary(toKind(row.getValue("kind")), count, cost));
         }
         byKind.sort(Comparator.comparing(WagonSummary.KindSummary::kind));
-        return new WagonSummary(wagonNumber, repairCount, totalCost, lastRepairDate, List.copyOf(byKind));
+        return new WagonSummary(wagonNumber, repairCount, totalCost, lastRepairDate, List.copyOf(byKind),
+                loadRepairHistory(wagonNumber));
+    }
+
+    private List<WagonSummary.RepairHistoryItem> loadRepairHistory(String wagonNumber) {
+        List<KeyValueEntity> rows = dataManager.loadValues("""
+                        select r.actNumber, d.name, r.kind, r.startDate, r.endDate, r.cost,
+                               t.code, t.name, w.quantity, w.amount
+                        from RepairWork w join w.repair r join r.depot d join w.workType t
+                        where r.wagon.number = :number
+                        order by r.startDate desc, r.actNumber, t.code""")
+                .properties("actNumber", "depotName", "kind", "startDate", "endDate", "cost",
+                        "workCode", "workName", "quantity", "amount")
+                .parameter("number", wagonNumber)
+                .list();
+
+        Map<String, WagonSummary.RepairHistoryItem> repairs = new LinkedHashMap<>();
+        for (KeyValueEntity row : rows) {
+            WagonSummary.RepairHistoryItem repair = repairs.computeIfAbsent(row.getValue("actNumber"),
+                    actNumber -> new WagonSummary.RepairHistoryItem(actNumber, row.getValue("depotName"),
+                            toKind(row.getValue("kind")), row.getValue("startDate"), row.getValue("endDate"),
+                            row.getValue("cost"), new ArrayList<>()));
+            repair.works().add(new WagonSummary.WorkItem(row.getValue("workCode"), row.getValue("workName"),
+                    row.<Integer>getValue("quantity"), row.getValue("amount")));
+        }
+        return List.copyOf(repairs.values());
     }
 
     private boolean wagonExists(String wagonNumber) {
