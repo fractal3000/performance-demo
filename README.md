@@ -83,15 +83,21 @@ export PYROSCOPE_AGENT=observability/pyroscope/pyroscope.jar   # build.gradle д
 export PYROSCOPE_APPLICATION_NAME=depot
 export PYROSCOPE_SERVER_ADDRESS=http://localhost:4040
 export PYROSCOPE_FORMAT=jfr
-export PYROSCOPE_PROFILER_ALLOC=512k
-export PYROSCOPE_PROFILER_LOCK=10ms
 # на Windows async-profiler недоступен, агент снимает профиль через JFR:
 export PYROSCOPE_PROFILER_TYPE=JFR
+# в режиме JFR снимается один вид профиля за запуск: cpu (процессор), alloc (выделение памяти) или lock
+export PYROSCOPE_PROFILER_EVENT=cpu
 ./gradlew bootRun --args='--spring.profiles.active=observability'
 ```
 
 В PowerShell те же переменные задаются как `$env:PYROSCOPE_AGENT = '...'`. Профили видны в Grafana:
 Drilldown, Profiles, сервис `depot`, и в строке Profiles дашборда «Jmix 3 Full Observability».
+
+Без `PYROSCOPE_PROFILER_EVENT` агент в режиме JFR не запускает профилировщик (событие по умолчанию
+`itimer` есть только у async-profiler) и пишет в журнал `Unsupported event type: ITIMER`. Переменные
+`PYROSCOPE_PROFILER_ALLOC` и `PYROSCOPE_PROFILER_LOCK` в режиме JFR не действуют. Для поиска утечки
+памяти приложение перезапускается с `PYROSCOPE_PROFILER_EVENT=alloc`. На Linux и macOS без
+`PYROSCOPE_PROFILER_TYPE` агент работает через async-profiler и снимает все виды профиля сразу.
 
 ## REST API
 
