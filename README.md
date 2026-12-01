@@ -1,34 +1,62 @@
-# Performance Demo
+# Депо
 
-This is a web application based on the [Jmix](https://www.jmix.io) framework.
+Учебное приложение для практики по производительности и наблюдаемости: учёт ремонта грузовых
+вагонов. Jmix 3.1.1, Java 21, Spring Boot 4, PostgreSQL 16, Vaadin Flow.
 
-## Getting Started
+## Запуск
 
-The newly created project requires Java 21 and uses the embedded HSQL database.
-
-Use the following resources to learn more about Jmix:
-* [Jmix Documentation](https://docs.jmix.io)
-* [Online Demo Applications](https://www.jmix.io/live-demo)
-* [Jmix AI Assistant](https://ai-assistant.jmix.io) (also available in the **Jmix AI** tool window of IntelliJ IDEA)
-
-## Development
-
-- [Setup](https://docs.jmix.io/jmix/setup.html) your development environment.
-- [Open](https://docs.jmix.io/jmix/studio/project.html#opening-existing-project) the project in the IDE.
-- If you want to use AI agents to develop the application, check out the [Jmix AI Agent Guidelines](https://github.com/jmix-framework/jmix-agent-guidelines) repository.
-
-## Running
-
-To start the application, use the **Performance Demo Jmix Application** run configuration in your IDE, or run the following command in the project root directory:
+Нужны JDK 21 и Docker.
 
 ```bash
+# 1. База PostgreSQL 16 на порту 5433
+docker compose up -d
+
+# 2. Приложение; при первом старте Liquibase создаёт схему
 ./gradlew bootRun
+
+# 3. Учебные данные (около полутора минут); повторный запуск пересоздаёт их
+./scripts/generate-data.sh        # bash
+./scripts/generate-data.ps1       # PowerShell
 ```
 
-The application will be available at <http://localhost:8080>.
+Генератор можно запустить и напрямую:
 
-The default user credentials are:
-* Login: `admin`
-* Password: `admin`
+```bash
+docker compose exec -T postgres psql -U depot -d depot -v ON_ERROR_STOP=1 -f /db/generate-data.sql
+```
 
-**WARNING**: Change admin password and remove `ui.login.defaultUsername` and `ui.login.defaultPassword` application properties when deploying the application to production.
+Приложение: <http://localhost:8080>. Пользователи:
+
+| Логин | Пароль | Роль |
+|---|---|---|
+| `admin` | `admin` | полный доступ |
+| `master` | `master` | мастер депо: ведёт ремонты, справочники и вагоны просматривает |
+
+Куча приложения при `bootRun` ограничена 1 ГБ (`build.gradle`), чтобы утечка памяти проявлялась
+за минуты.
+
+Тесты работают на встроенной HSQLDB и Docker не требуют: `./gradlew test`.
+
+## Объём данных
+
+| Таблица | Строк |
+|---|---|
+| Депо | 30 |
+| Собственники | 50 (у трёх крупных половина вагонов) |
+| Виды работ | 200 |
+| Вагоны | 20 000 |
+| Детали | 170 000 |
+| Ремонты | около 300 000 за 5 лет |
+| Работы по ремонтам | около 2 000 000 |
+| Замены деталей | около 600 000 |
+
+## На что посмотреть
+
+- Список ремонтов: вагон и его собственник входят в план загрузки (`repair-list-view.xml`),
+  страница загружается одним запросом.
+- Постраничный вывод во всех списках и в истории ремонтов вагона.
+- Индексы под фильтры: номер вагона, номер акта, вагон, депо и дата начала ремонта
+  (`040-repair.xml`, `030-wagon-part.xml`).
+- Вагон получает идентификатор от внешней системы и не имеет `@JmixGeneratedValue`; у такой
+  сущности константный `hashCode` ([jmix#5571](https://github.com/jmix-framework/jmix/issues/5571)),
+  поэтому массовая обработка вагонов идёт через проекции (`Wagon.java`).
