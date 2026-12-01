@@ -121,16 +121,17 @@ curl -u master:master -X POST http://localhost:8080/api/repairs/D001-0294009/clo
 `POST /api/repairs/closed` отвечает 200 через 100–300 мс. Набор ответов лежит в `stub/` и
 выбирается переменной `OWNER_REGISTRY_STUB`:
 
-- `owner-registry` — по умолчанию, всегда отвечает быстро;
-- `owner-registry-unstable` — акты, номер которых оканчивается на 0 или 5, ждут ответа 60 с.
+- `owner-registry-unstable` — по умолчанию, как промышленный реестр: акты, номер которых
+  оканчивается на 0 или 5, ждут ответа 60 с;
+- `owner-registry` — всегда отвечает быстро.
 
 ```bash
-OWNER_REGISTRY_STUB=owner-registry-unstable docker compose up -d owner-registry
+OWNER_REGISTRY_STUB=owner-registry docker compose up -d owner-registry
 ```
 
-Адрес и таймауты клиента: `depot.owner-registry.*` в `application.properties`. Размер пула
-соединений по умолчанию (10); строка `main.datasource.hikari.maximum-pool-size` там же
-закомментирована.
+Адрес реестра: `depot.owner-registry.url` в `application.properties`, настройки HTTP-клиента —
+`spring.http.clients.*` там же. Пул соединений с базой — 5 соединений
+(`main.datasource.hikari.maximum-pool-size`).
 
 ## Загрузка ремонтов
 
@@ -180,8 +181,6 @@ IMP-000001;54427785;D029;CURRENT;2026-11-08;2026-11-09;W083;4
   ремонтов, каждый в своей транзакции (`RepairCostRecalcService.java`).
 - Загрузка ремонтов сохраняет пакеты по 100 ремонтов через `SaveContext` с
   `setDiscardSaved(true)` (`RepairImportService.java`).
-- «Реестр собственников» вызывается после фиксации транзакции (`RepairCloseService.java`),
-  клиентом из `RestClient.Builder` с таймаутами соединения и ответа (`OwnerRegistryClient.java`).
 - Сводка по вагону считается одним агрегатным запросом и кешируется ограниченным кешем
   Caffeine: размер и время жизни (`WagonSummaryService.java`).
 - Собственные наблюдения на закрытии ремонта и построении справки, метки только с малым числом
