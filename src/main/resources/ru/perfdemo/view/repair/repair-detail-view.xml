@@ -32,6 +32,7 @@
     <actions>
         <action id="saveCloseAction" type="detail_saveClose"/>
         <action id="closeAction" type="detail_close"/>
+        <action id="closeRepairAction" text="msg://closeRepairAction.text"/>
     </actions>
     <facets>
         <dataLoadCoordinator auto="true"/>
@@ -121,6 +122,7 @@
         <hbox id="detailActions">
             <button id="saveAndCloseButton" action="saveCloseAction"/>
             <button id="closeButton" action="closeAction"/>
+            <button id="closeRepairButton" action="closeRepairAction"/>
         </hbox>
     </layout>
 </view>

@@ -20,5 +20,18 @@ services:
       timeout: 5s
       retries: 20
 
+  # Заглушка внешней системы «Реестр собственников»: POST /api/repairs/closed отвечает 200
+  # через 100-300 мс. Набор ответов выбирается переменной OWNER_REGISTRY_STUB:
+  #   owner-registry           - всегда отвечает быстро (по умолчанию);
+  #   owner-registry-unstable  - акты, номер которых оканчивается на 0 или 5, ждут ответа 60 с.
+  # Пример: OWNER_REGISTRY_STUB=owner-registry-unstable docker compose up -d owner-registry
+  owner-registry:
+    image: wiremock/wiremock:3.13.1
+    command: --disable-banner --no-request-journal
+    ports:
+      - "8090:8080"
+    volumes:
+      - ./stub/${OWNER_REGISTRY_STUB:-owner-registry}:/home/wiremock:ro
+
 volumes:
   depot-pgdata:

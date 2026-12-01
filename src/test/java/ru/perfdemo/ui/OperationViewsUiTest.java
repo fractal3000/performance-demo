@@ -18,8 +18,13 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import ru.perfdemo.PerformanceDemoApplication;
 import ru.perfdemo.entity.Depot;
+import ru.perfdemo.entity.Repair;
+import ru.perfdemo.entity.RepairStatus;
+import ru.perfdemo.registry.OwnerRegistryClient;
+import ru.perfdemo.view.repair.RepairDetailView;
 import ru.perfdemo.entity.RepairCostReportRow;
 import ru.perfdemo.test_support.DepotTestData;
 import ru.perfdemo.view.recalc.RepairCostRecalcView;
@@ -29,6 +34,8 @@ import ru.perfdemo.view.report.RepairCostReportView;
 import java.time.LocalDate;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
 
 @UiTest
 @SpringBootTest(classes = {PerformanceDemoApplication.class, FlowuiTestAssistConfiguration.class})
@@ -41,6 +48,9 @@ class OperationViewsUiTest {
     ViewNavigators viewNavigators;
     @Autowired
     SystemAuthenticator systemAuthenticator;
+
+    @MockitoBean
+    OwnerRegistryClient ownerRegistryClient;
 
     DepotTestData data;
 
@@ -96,6 +106,26 @@ class OperationViewsUiTest {
 
             assertThat(UiTestUtils.getOpenedDialogs()).isEmpty();
             assertThat(UiTestUtils.getLastOpenedNotification()).isNotNull();
+        });
+    }
+
+    @Test
+    void masterClosesRepairFromItsCard() {
+        systemAuthenticator.runWithUser("master", () -> {
+            viewNavigators.detailView(UiTestUtils.getCurrentView(), Repair.class)
+                    .withViewClass(RepairDetailView.class)
+                    .editEntity(data.repair)
+                    .navigate();
+            RepairDetailView view = UiTestUtils.getCurrentView();
+            JmixButton closeRepairButton = UiTestUtils.getComponent(view, "closeRepairButton");
+            assertThat(closeRepairButton.isEnabled()).isTrue();
+
+            closeRepairButton.click();
+
+            assertThat(view.getEditedEntity().getStatus()).isEqualTo(RepairStatus.CLOSED);
+            assertThat(closeRepairButton.isEnabled()).isFalse();
+            assertThat(UiTestUtils.getLastOpenedNotification()).isNotNull();
+            verify(ownerRegistryClient).repairClosed(any());
         });
     }
 
