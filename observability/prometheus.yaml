@@ -42,5 +42,8 @@ scrape_configs:
   - job_name: depot
     scrape_interval: 15s
     metrics_path: /actuator/prometheus
+    # Текстовый формат первым: в protobuf (по умолчанию при scrape_native_histograms) экземпляры
+    # на рядах _count теряются, и на панелях средних нет ромбиков
+    scrape_protocols: [OpenMetricsText1.0.0, OpenMetricsText0.0.1, PrometheusText1.0.0, PrometheusText0.0.4]
     static_configs:
       - targets: ["host.docker.internal:8080"]
