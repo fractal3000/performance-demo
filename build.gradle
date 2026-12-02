@@ -69,7 +69,7 @@ test {
 
 // Небольшая куча, чтобы утечка памяти проявлялась за минуты, а не за часы
 bootRun {
-    jvmArgs = ['-Xmx1g']
+    jvmArgs = ['-Xms1g', '-Xmx1g']
     // Агент Pyroscope, необязательно: путь к pyroscope.jar в переменной PYROSCOPE_AGENT (см. README)
     if (System.getenv('PYROSCOPE_AGENT')) {
         jvmArgs += "-javaagent:${System.getenv('PYROSCOPE_AGENT')}"
