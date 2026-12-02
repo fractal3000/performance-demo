@@ -1069,17 +1069,6 @@
           "expr": "sum by (view_id) ((sum by (view_id, lifecycle_name) (rate(jmix_ui_views_seconds_sum{application=~\"$app\", instance=~\"$instance\", lifecycle_name=~\"create|load|inject|init|beforeShow|ready\", view_id=~\"$view\"}[$__rate_interval])) / sum by (view_id, lifecycle_name) (rate(jmix_ui_views_seconds_count{application=~\"$app\", instance=~\"$instance\", lifecycle_name=~\"create|load|inject|init|beforeShow|ready\", view_id=~\"$view\"}[$__rate_interval]))) >= 0)",
           "legendFormat": "{{view_id}}",
           "exemplar": false
-        },
-        {
-          "refId": "exemplars",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "expr": "sum by (le, view_id) (rate(jmix_ui_views_seconds_bucket{application=~\"$app\", instance=~\"$instance\", lifecycle_name=~\"create|load|inject|init|beforeShow|ready\", view_id=~\"$view\"}[$__rate_interval]))",
-          "legendFormat": "exemplars",
-          "range": true,
-          "exemplar": true
         }
       ],
       "fieldConfig": {
@@ -1095,24 +1084,7 @@
             }
           }
         },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byFrameRefID",
-              "options": "exemplars"
-            },
-            "properties": [
-              {
-                "id": "custom.hideFrom",
-                "value": {
-                  "viz": true,
-                  "legend": true,
-                  "tooltip": true
-                }
-              }
-            ]
-          }
-        ]
+        "overrides": []
       },
       "options": {
         "legend": {
@@ -1155,17 +1127,6 @@
           },
           "expr": "(sum by (lifecycle_name) (rate(jmix_ui_views_seconds_sum{application=~\"$app\", instance=~\"$instance\", lifecycle_name=~\"create|load|inject|init|beforeShow|ready\", view_id=~\"$view\"}[$__rate_interval])) / sum by (lifecycle_name) (rate(jmix_ui_views_seconds_count{application=~\"$app\", instance=~\"$instance\", lifecycle_name=~\"create|load|inject|init|beforeShow|ready\", view_id=~\"$view\"}[$__rate_interval]))) >= 0",
           "legendFormat": "{{lifecycle_name}}",
-          "exemplar": false
-        },
-        {
-          "refId": "exemplars",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "expr": "sum by (le, lifecycle_name) (rate(jmix_ui_views_seconds_bucket{application=~\"$app\", instance=~\"$instance\", lifecycle_name=~\"create|load|inject|init|beforeShow|ready\", view_id=~\"$view\"}[$__rate_interval]))",
-          "legendFormat": "exemplars",
-          "range": true,
           "exemplar": true
         }
       ],
@@ -1182,24 +1143,7 @@
             }
           }
         },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byFrameRefID",
-              "options": "exemplars"
-            },
-            "properties": [
-              {
-                "id": "custom.hideFrom",
-                "value": {
-                  "viz": true,
-                  "legend": true,
-                  "tooltip": true
-                }
-              }
-            ]
-          }
-        ]
+        "overrides": []
       },
       "options": {
         "legend": {
@@ -1243,17 +1187,6 @@
           "expr": "max by (view_id) (jmix_ui_views_seconds_max{application=~\"$app\", instance=~\"$instance\", lifecycle_name=~\"create|load|inject|init|beforeShow|ready\", view_id=~\"$view\"})",
           "legendFormat": "{{view_id}}",
           "exemplar": false
-        },
-        {
-          "refId": "exemplars",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "expr": "sum by (le, view_id) (rate(jmix_ui_views_seconds_bucket{application=~\"$app\", instance=~\"$instance\", lifecycle_name=~\"create|load|inject|init|beforeShow|ready\", view_id=~\"$view\"}[$__rate_interval]))",
-          "legendFormat": "exemplars",
-          "range": true,
-          "exemplar": true
         }
       ],
       "fieldConfig": {
@@ -1269,24 +1202,7 @@
             }
           }
         },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byFrameRefID",
-              "options": "exemplars"
-            },
-            "properties": [
-              {
-                "id": "custom.hideFrom",
-                "value": {
-                  "viz": true,
-                  "legend": true,
-                  "tooltip": true
-                }
-              }
-            ]
-          }
-        ]
+        "overrides": []
       },
       "options": {
         "legend": {
@@ -1337,7 +1253,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum by (le, lifecycle_name) (rate(jmix_ui_views_seconds_bucket{application=~\"$app\", instance=~\"$instance\", lifecycle_name=~\"create|load|inject|init|beforeShow|ready\", view_id=~\"$view\"}[$__rate_interval]))",
+          "expr": "sum by (lifecycle_name) (rate(jmix_ui_views_seconds_count{application=~\"$app\", instance=~\"$instance\", lifecycle_name=~\"create|load|inject|init|beforeShow|ready\", view_id=~\"$view\"}[$__rate_interval]))",
           "legendFormat": "exemplars",
           "range": true,
           "exemplar": true
@@ -1469,17 +1385,6 @@
           "expr": "sum by (view_id) ((sum by (view_id, lifecycle_name) (rate(jmix_ui_views_seconds_sum{application=~\"$app\", instance=~\"$instance\", lifecycle_name=~\"beforeClose|afterClose\", view_id=~\"$view\"}[$__rate_interval])) / sum by (view_id, lifecycle_name) (rate(jmix_ui_views_seconds_count{application=~\"$app\", instance=~\"$instance\", lifecycle_name=~\"beforeClose|afterClose\", view_id=~\"$view\"}[$__rate_interval]))) >= 0)",
           "legendFormat": "{{view_id}}",
           "exemplar": false
-        },
-        {
-          "refId": "exemplars",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "expr": "sum by (le, view_id) (rate(jmix_ui_views_seconds_bucket{application=~\"$app\", instance=~\"$instance\", lifecycle_name=~\"beforeClose|afterClose\", view_id=~\"$view\"}[$__rate_interval]))",
-          "legendFormat": "exemplars",
-          "range": true,
-          "exemplar": true
         }
       ],
       "fieldConfig": {
@@ -1495,24 +1400,7 @@
             }
           }
         },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byFrameRefID",
-              "options": "exemplars"
-            },
-            "properties": [
-              {
-                "id": "custom.hideFrom",
-                "value": {
-                  "viz": true,
-                  "legend": true,
-                  "tooltip": true
-                }
-              }
-            ]
-          }
-        ]
+        "overrides": []
       },
       "options": {
         "legend": {
@@ -1556,17 +1444,6 @@
           "expr": "max by (view_id) (jmix_ui_views_seconds_max{application=~\"$app\", instance=~\"$instance\", lifecycle_name=~\"beforeClose|afterClose\", view_id=~\"$view\"})",
           "legendFormat": "{{view_id}}",
           "exemplar": false
-        },
-        {
-          "refId": "exemplars",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "expr": "sum by (le, view_id) (rate(jmix_ui_views_seconds_bucket{application=~\"$app\", instance=~\"$instance\", lifecycle_name=~\"beforeClose|afterClose\", view_id=~\"$view\"}[$__rate_interval]))",
-          "legendFormat": "exemplars",
-          "range": true,
-          "exemplar": true
         }
       ],
       "fieldConfig": {
@@ -1582,24 +1459,7 @@
             }
           }
         },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byFrameRefID",
-              "options": "exemplars"
-            },
-            "properties": [
-              {
-                "id": "custom.hideFrom",
-                "value": {
-                  "viz": true,
-                  "legend": true,
-                  "tooltip": true
-                }
-              }
-            ]
-          }
-        ]
+        "overrides": []
       },
       "options": {
         "legend": {
@@ -1655,17 +1515,6 @@
           },
           "expr": "sum by (view_id, loader_id) (rate(jmix_ui_data_seconds_sum{application=~\"$app\", instance=~\"$instance\", lifecycle_name=\"load\", view_id=~\"$view\", loader_id=~\"$loader\"}[$__rate_interval])) / sum by (view_id, loader_id) (rate(jmix_ui_data_seconds_count{application=~\"$app\", instance=~\"$instance\", lifecycle_name=\"load\", view_id=~\"$view\", loader_id=~\"$loader\"}[$__rate_interval]))",
           "legendFormat": "{{view_id}} / {{loader_id}}",
-          "exemplar": false
-        },
-        {
-          "refId": "exemplars",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "expr": "sum by (le, view_id, loader_id) (rate(jmix_ui_data_seconds_bucket{application=~\"$app\", instance=~\"$instance\", lifecycle_name=\"load\", view_id=~\"$view\", loader_id=~\"$loader\"}[$__rate_interval]))",
-          "legendFormat": "exemplars",
-          "range": true,
           "exemplar": true
         }
       ],
@@ -1682,24 +1531,7 @@
             }
           }
         },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byFrameRefID",
-              "options": "exemplars"
-            },
-            "properties": [
-              {
-                "id": "custom.hideFrom",
-                "value": {
-                  "viz": true,
-                  "legend": true,
-                  "tooltip": true
-                }
-              }
-            ]
-          }
-        ]
+        "overrides": []
       },
       "options": {
         "legend": {
@@ -1750,7 +1582,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum by (le, view_id, loader_id) (rate(jmix_ui_data_seconds_bucket{application=~\"$app\", instance=~\"$instance\", lifecycle_name=\"load\", view_id=~\"$view\", loader_id=~\"$loader\"}[$__rate_interval]))",
+          "expr": "sum by (view_id, loader_id) (rate(jmix_ui_data_seconds_count{application=~\"$app\", instance=~\"$instance\", lifecycle_name=\"load\", view_id=~\"$view\", loader_id=~\"$loader\"}[$__rate_interval]))",
           "legendFormat": "exemplars",
           "range": true,
           "exemplar": true
@@ -1937,17 +1769,6 @@
           },
           "expr": "sum by (view_id, loader_id, lifecycle_name) (rate(jmix_ui_data_seconds_sum{application=~\"$app\", instance=~\"$instance\", view_id=~\"$view\", loader_id=~\"$loader\"}[$__rate_interval])) / sum by (view_id, loader_id, lifecycle_name) (rate(jmix_ui_data_seconds_count{application=~\"$app\", instance=~\"$instance\", view_id=~\"$view\", loader_id=~\"$loader\"}[$__rate_interval]))",
           "legendFormat": "{{view_id}} / {{loader_id}} {{lifecycle_name}}",
-          "exemplar": false
-        },
-        {
-          "refId": "exemplars",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "expr": "sum by (le, view_id, loader_id, lifecycle_name) (rate(jmix_ui_data_seconds_bucket{application=~\"$app\", instance=~\"$instance\", view_id=~\"$view\", loader_id=~\"$loader\"}[$__rate_interval]))",
-          "legendFormat": "exemplars",
-          "range": true,
           "exemplar": true
         }
       ],
@@ -1964,24 +1785,7 @@
             }
           }
         },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byFrameRefID",
-              "options": "exemplars"
-            },
-            "properties": [
-              {
-                "id": "custom.hideFrom",
-                "value": {
-                  "viz": true,
-                  "legend": true,
-                  "tooltip": true
-                }
-              }
-            ]
-          }
-        ]
+        "overrides": []
       },
       "options": {
         "legend": {
@@ -2032,7 +1836,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum by (le, view_id, loader_id, lifecycle_name) (rate(jmix_ui_data_seconds_bucket{application=~\"$app\", instance=~\"$instance\", view_id=~\"$view\", loader_id=~\"$loader\"}[$__rate_interval]))",
+          "expr": "sum by (view_id, loader_id, lifecycle_name) (rate(jmix_ui_data_seconds_count{application=~\"$app\", instance=~\"$instance\", view_id=~\"$view\", loader_id=~\"$loader\"}[$__rate_interval]))",
           "legendFormat": "exemplars",
           "range": true,
           "exemplar": true
@@ -2124,17 +1928,6 @@
           },
           "expr": "label_replace(sum by (fragment_class, lifecycle_name) (rate(jmix_ui_fragments_seconds_sum{application=~\"$app\", instance=~\"$instance\", view_id=~\"$view|N/A\"}[$__rate_interval])) / sum by (fragment_class, lifecycle_name) (rate(jmix_ui_fragments_seconds_count{application=~\"$app\", instance=~\"$instance\", view_id=~\"$view|N/A\"}[$__rate_interval])), \"fragment\", \"$1\", \"fragment_class\", \".*\\\\.([^.]+)\")",
           "legendFormat": "{{fragment}} {{lifecycle_name}}",
-          "exemplar": false
-        },
-        {
-          "refId": "exemplars",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "expr": "sum by (le, fragment_class, lifecycle_name) (rate(jmix_ui_fragments_seconds_bucket{application=~\"$app\", instance=~\"$instance\", view_id=~\"$view|N/A\"}[$__rate_interval]))",
-          "legendFormat": "exemplars",
-          "range": true,
           "exemplar": true
         }
       ],
@@ -2151,24 +1944,7 @@
             }
           }
         },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byFrameRefID",
-              "options": "exemplars"
-            },
-            "properties": [
-              {
-                "id": "custom.hideFrom",
-                "value": {
-                  "viz": true,
-                  "legend": true,
-                  "tooltip": true
-                }
-              }
-            ]
-          }
-        ]
+        "overrides": []
       },
       "options": {
         "legend": {
@@ -2219,7 +1995,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum by (le, fragment_class, lifecycle_name) (rate(jmix_ui_fragments_seconds_bucket{application=~\"$app\", instance=~\"$instance\", view_id=~\"$view|N/A\"}[$__rate_interval]))",
+          "expr": "sum by (fragment_class, lifecycle_name) (rate(jmix_ui_fragments_seconds_count{application=~\"$app\", instance=~\"$instance\", view_id=~\"$view|N/A\"}[$__rate_interval]))",
           "legendFormat": "exemplars",
           "range": true,
           "exemplar": true
@@ -2368,17 +2144,6 @@
           },
           "expr": "sum by (view_id, action_id) (rate(jmix_ui_actions_seconds_sum{application=~\"$app\", instance=~\"$instance\", view_id=~\"$view|N/A\"}[$__rate_interval])) / sum by (view_id, action_id) (rate(jmix_ui_actions_seconds_count{application=~\"$app\", instance=~\"$instance\", view_id=~\"$view|N/A\"}[$__rate_interval]))",
           "legendFormat": "{{view_id}} / {{action_id}}",
-          "exemplar": false
-        },
-        {
-          "refId": "exemplars",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "expr": "sum by (le, view_id, action_id) (rate(jmix_ui_actions_seconds_bucket{application=~\"$app\", instance=~\"$instance\", view_id=~\"$view|N/A\"}[$__rate_interval]))",
-          "legendFormat": "exemplars",
-          "range": true,
           "exemplar": true
         }
       ],
@@ -2395,24 +2160,7 @@
             }
           }
         },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byFrameRefID",
-              "options": "exemplars"
-            },
-            "properties": [
-              {
-                "id": "custom.hideFrom",
-                "value": {
-                  "viz": true,
-                  "legend": true,
-                  "tooltip": true
-                }
-              }
-            ]
-          }
-        ]
+        "overrides": []
       },
       "options": {
         "legend": {
@@ -2463,7 +2211,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum by (le, view_id, action_id) (rate(jmix_ui_actions_seconds_bucket{application=~\"$app\", instance=~\"$instance\", view_id=~\"$view|N/A\"}[$__rate_interval]))",
+          "expr": "sum by (view_id, action_id) (rate(jmix_ui_actions_seconds_count{application=~\"$app\", instance=~\"$instance\", view_id=~\"$view|N/A\"}[$__rate_interval]))",
           "legendFormat": "exemplars",
           "range": true,
           "exemplar": true
@@ -2613,17 +2361,6 @@
           },
           "expr": "sum by (entity_name) (rate(jmix_data_load_seconds_sum{application=~\"$app\", instance=~\"$instance\", entity_name!=\"\", entity_name=~\"$entity\"}[$__rate_interval])) / sum by (entity_name) (rate(jmix_data_load_seconds_count{application=~\"$app\", instance=~\"$instance\", entity_name!=\"\", entity_name=~\"$entity\"}[$__rate_interval]))",
           "legendFormat": "{{entity_name}}",
-          "exemplar": false
-        },
-        {
-          "refId": "exemplars",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "expr": "sum by (le, entity_name) (rate(jmix_data_load_seconds_bucket{application=~\"$app\", instance=~\"$instance\", entity_name!=\"\", entity_name=~\"$entity\"}[$__rate_interval]))",
-          "legendFormat": "exemplars",
-          "range": true,
           "exemplar": true
         }
       ],
@@ -2640,24 +2377,7 @@
             }
           }
         },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byFrameRefID",
-              "options": "exemplars"
-            },
-            "properties": [
-              {
-                "id": "custom.hideFrom",
-                "value": {
-                  "viz": true,
-                  "legend": true,
-                  "tooltip": true
-                }
-              }
-            ]
-          }
-        ]
+        "overrides": []
       },
       "options": {
         "legend": {
@@ -2708,7 +2428,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum by (le, entity_name) (rate(jmix_data_load_seconds_bucket{application=~\"$app\", instance=~\"$instance\", entity_name!=\"\", entity_name=~\"$entity\"}[$__rate_interval]))",
+          "expr": "sum by (entity_name) (rate(jmix_data_load_seconds_count{application=~\"$app\", instance=~\"$instance\", entity_name!=\"\", entity_name=~\"$entity\"}[$__rate_interval]))",
           "legendFormat": "exemplars",
           "range": true,
           "exemplar": true
@@ -2844,17 +2564,6 @@
           },
           "expr": "sum by (dataStore) (rate(jmix_data_save_seconds_sum{application=~\"$app\", instance=~\"$instance\"}[$__rate_interval])) / sum by (dataStore) (rate(jmix_data_save_seconds_count{application=~\"$app\", instance=~\"$instance\"}[$__rate_interval]))",
           "legendFormat": "{{dataStore}}",
-          "exemplar": false
-        },
-        {
-          "refId": "exemplars",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "expr": "sum by (le, dataStore) (rate(jmix_data_save_seconds_bucket{application=~\"$app\", instance=~\"$instance\"}[$__rate_interval]))",
-          "legendFormat": "exemplars",
-          "range": true,
           "exemplar": true
         }
       ],
@@ -2871,24 +2580,7 @@
             }
           }
         },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byFrameRefID",
-              "options": "exemplars"
-            },
-            "properties": [
-              {
-                "id": "custom.hideFrom",
-                "value": {
-                  "viz": true,
-                  "legend": true,
-                  "tooltip": true
-                }
-              }
-            ]
-          }
-        ]
+        "overrides": []
       },
       "options": {
         "legend": {
@@ -2939,7 +2631,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum by (le, dataStore) (rate(jmix_data_save_seconds_bucket{application=~\"$app\", instance=~\"$instance\"}[$__rate_interval]))",
+          "expr": "sum by (dataStore) (rate(jmix_data_save_seconds_count{application=~\"$app\", instance=~\"$instance\"}[$__rate_interval]))",
           "legendFormat": "exemplars",
           "range": true,
           "exemplar": true
