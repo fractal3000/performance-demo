@@ -1,0 +1,34 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Депо — наблюдаемость и Pyroscope" type="GradleRunConfiguration" factoryName="Gradle">
+    <ExternalSystemSettings>
+      <option name="env">
+        <map>
+          <entry key="PYROSCOPE_AGENT" value="observability/pyroscope/pyroscope.jar" />
+          <entry key="PYROSCOPE_APPLICATION_NAME" value="depot" />
+          <entry key="PYROSCOPE_SERVER_ADDRESS" value="http://localhost:4040" />
+          <entry key="PYROSCOPE_FORMAT" value="jfr" />
+          <entry key="PYROSCOPE_PROFILER_TYPE" value="JFR" />
+          <entry key="PYROSCOPE_PROFILER_EVENT" value="cpu" />
+        </map>
+      </option>
+      <option name="executionName" />
+      <option name="externalProjectPath" value="$PROJECT_DIR$" />
+      <option name="externalSystemIdString" value="GRADLE" />
+      <option name="scriptParameters" value="--args='--spring.profiles.active=observability'" />
+      <option name="taskDescriptions">
+        <list />
+      </option>
+      <option name="taskNames">
+        <list>
+          <option value="bootRun" />
+        </list>
+      </option>
+      <option name="vmOptions" />
+    </ExternalSystemSettings>
+    <ExternalSystemDebugServerProcess>true</ExternalSystemDebugServerProcess>
+    <ExternalSystemReattachDebugProcess>true</ExternalSystemReattachDebugProcess>
+    <DebugAllEnabled>false</DebugAllEnabled>
+    <RunAsTest>false</RunAsTest>
+    <method v="2" />
+  </configuration>
+</component>
